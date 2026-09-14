@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRD - TNTT Connect Trung Mỹ Tây</title>
+    <style>
+        :root {
+            --primary-color: #B22222; /* Màu đỏ đô đặc trưng TNTT */
+            --secondary-color: #2b6cb0;
+            --bg-color: #f7fafc;
+            --text-color: #2d3748;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: var(--secondary-color);
+            margin-top: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #4a5568;
+            margin-top: 20px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #edf2f7;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        .highlight {
+            background-color: #fffaf0;
+            border-left: 4px solid #ed8936;
+            padding: 10px 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tài Liệu Yêu Cầu Sản Phẩm (PRD)<br>Dự Án TNTT Connect - Giáo Xứ Trung Mỹ Tây</h1>
+        
+        <div class="highlight">
+            Tài liệu này xác định các yêu cầu chức năng và kỹ thuật cho dự án số hóa công tác quản lý điểm danh và điểm số của Xứ đoàn Thiếu Nhi Thánh Thể Giáo xứ Trung Mỹ Tây.
+        </div>
+
+        <h2>1. Tổng quan dự án (Executive Summary)</h2>
+        <p><strong>TNTT Connect - Trung Mỹ Tây</strong> là giải pháp phần mềm phi lợi nhuận hướng tới việc loại bỏ hoàn toàn quy trình điểm danh giấy và nhập liệu thủ công hiện tại. Hệ thống sử dụng công nghệ mã QR kết hợp Web App (PWA) để hỗ trợ Giáo lý viên (GLV) điểm danh tốc độ cao ngay cả khi không có Internet. Đồng thời, dự án cung cấp cổng thông tin "Zero-friction" qua Zalo để phụ huynh dễ dàng theo dõi tình hình học tập của con em mà không cần tải ứng dụng hay ghi nhớ mật khẩu.</p>
+
+        <h2>2. Mục tiêu cốt lõi (Core Objectives)</h2>
+        <ul>
+            <li><strong>Tốc độ:</strong> Rút ngắn thời gian điểm danh xuống dưới 2 giây/em.</li>
+            <li><strong>Tính khả dụng:</strong> Hoạt động ổn định trên các thiết bị Android cấu hình thấp và trong khuôn viên Giáo xứ Trung Mỹ Tây khi mạng Wi-Fi/4G chập chờn (Offline-first).</li>
+            <li><strong>Tiện lợi cho phụ huynh:</strong> 100% phụ huynh có thể tiếp cận thông tin chỉ với 1 thao tác bấm link từ tin nhắn Zalo.</li>
+            <li><strong>Độ chính xác:</strong> Số liệu tổng kết chuyên cần và điểm số được tính toán tự động qua hệ thống Backend.</li>
+        </ul>
+
+        <h2>3. Chân dung người dùng (User Personas)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nhóm người dùng</th>
+                    <th>Thiết bị sử dụng</th>
+                    <th>Vai trò & Nhu cầu chính</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Ban Điều Hành</strong></td>
+                    <td>PC / Mac</td>
+                    <td>Quản lý tổng thể danh sách năm học, lớp, thêm/sửa/xóa hồ sơ (CRUD). Xuất báo cáo Excel. In thẻ QR.</td>
+                </tr>
+                <tr>
+                    <td><strong>Giáo Lý Viên (GLV)</strong></td>
+                    <td>Smartphone</td>
+                    <td>Công cụ quét QR tốc độ cao, nhập điểm trực tiếp, điểm danh thủ công. Ứng dụng phải mượt mà và không gián đoạn do lỗi mạng.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phụ huynh / Thiếu nhi</strong></td>
+                    <td>Smartphone (Zalo)</td>
+                    <td>Xem chuyên cần và bảng điểm nhanh chóng. Giao diện đơn giản, chữ lớn, thao tác dễ dàng.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>4. Yêu cầu tính năng (Functional Requirements)</h2>
+        
+        <h3>4.1. Module Điểm danh (GLV Web App)</h3>
+        <ul>
+            <li>Màn hình quét QR tối ưu hóa vùng lấy nét, giảm độ phân giải camera để tránh nóng máy.</li>
+            <li>Phát âm thanh và rung báo hiệu quét thành công.</li>
+            <li>Logic tự động: Quét 08:30-09:00 (Đi lễ); Quét 09:00-10:30 (Đi học).</li>
+            <li>Lưu trữ điểm danh ngoại tuyến (Offline) và tự động đồng bộ khi có kết nối mạng.</li>
+            <li>Cho phép điểm danh thủ công (Tick chọn) nếu thiếu nhi quên mang thẻ.</li>
+        </ul>
+
+        <h3>4.2. Module Quản lý Bảng điểm (GLV & Admin)</h3>
+        <ul>
+            <li>Giao diện nhập điểm dạng lưới (Data Grid) cho các cột: Miệng, 15 phút, 1 tiết, Thi.</li>
+            <li>Tự động tính điểm trung bình môn dựa trên hệ số.</li>
+            <li>Khóa sổ điểm khi kết thúc học kỳ, chỉ Ban điều hành mới có quyền mở lại.</li>
+        </ul>
+
+        <h3>4.3. Cổng tra cứu Phụ huynh (Parent Portal)</h3>
+        <ul>
+            <li>Tạo Magic Link tự động gửi qua Zalo (không cần tài khoản đăng nhập).</li>
+            <li>Giao diện Card UI hiển thị trạng thái chuyên cần gần nhất và điểm số hiện tại.</li>
+            <li>Chỉ ở chế độ Read-only (chỉ xem), ẩn các thông tin cá nhân nhạy cảm để bảo mật.</li>
+        </ul>
+
+        <h2>5. Yêu cầu kỹ thuật & Kiến trúc (Technical Specs)</h2>
+        <ul>
+            <li><strong>Frontend (GLV & Admin):</strong> Ứng dụng PWA (Progressive Web App) với giao diện thiết kế chuyên nghiệp từ Figma. Tích hợp thư viện quét QR mã nguồn mở.</li>
+            <li><strong>Backend API:</strong> Xây dựng bằng <strong>C# .NET</strong>. Áp dụng kiến trúc phân lớp chuẩn (Controllers, Services, Models, Data) giúp dễ bảo trì và mở rộng nghiệp vụ sau này.</li>
+            <li><strong>Cơ sở dữ liệu:</strong> Sử dụng hệ quản trị CSDL quan hệ với T-SQL (như SQL Server). Thiết kế đảm bảo tính toàn vẹn với các bảng cốt lõi: Users, Students, Classes, Attendances, Scores.</li>
+            <li><strong>Bảo mật:</strong> Dùng UUID cho thẻ QR, xác thực JWT cho API của hệ thống.</li>
+        </ul>
+
+        <h2>6. Lộ trình triển khai (Milestones)</h2>
+        <ol>
+            <li><strong>Giai đoạn 1:</strong> Phân tích thiết kế UI/UX trên Figma, chốt luồng tính năng và cấu trúc Cơ sở dữ liệu.</li>
+            <li><strong>Giai đoạn 2:</strong> Xây dựng Backend API (C#) và module quét QR ngoại tuyến cho Frontend.</li>
+            <li><strong>Giai đoạn 3:</strong> Thử nghiệm thực tế (Pilot) tại 1-2 phân đoàn của Gx. Trung Mỹ Tây trong vòng 2 tuần để tối ưu tốc độ.</li>
+            <li><strong>Giai đoạn 4:</strong> Hoàn thiện module điểm số, xuất báo cáo và ra mắt toàn xứ đoàn.</li>
+        </ol>
+
+        <div class="footer">
+            Tài liệu PRD thuộc dự án TNTT Connect - Giáo xứ Trung Mỹ Tây<br>
+            Cập nhật lần cuối: Tháng 09/2026
+        </div>
+    </div>
+</body>
+</html>
