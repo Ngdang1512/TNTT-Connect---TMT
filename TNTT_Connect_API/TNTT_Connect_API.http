@@ -1,0 +1,6 @@
+@TNTT_Connect_API_HostAddress = http://localhost:5219
+
+GET {{TNTT_Connect_API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

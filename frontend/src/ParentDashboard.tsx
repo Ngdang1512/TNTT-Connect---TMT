@@ -1,387 +1,125 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { getStudents } from "./api/tnttApi";
+
 const PRIMARY = "#B22222";
 
-function ChurchIcon() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-      {/* Cross */}
-      <rect x="15.5" y="3" width="5" height="13" rx="1.5" fill={PRIMARY} />
-      <rect x="10" y="7" width="16" height="5" rx="1.5" fill={PRIMARY} />
-      {/* Building */}
-      <path d="M8 16h20v16H8V16z" fill="white" stroke={PRIMARY} strokeWidth="1.5" />
-      {/* Arch door */}
-      <path d="M14 32v-7a4 4 0 018 0v7" fill="#FEF2F2" stroke={PRIMARY} strokeWidth="1.5" />
-      {/* Windows */}
-      <rect x="10" y="19" width="4" height="4" rx="1" fill="#FEF2F2" stroke={PRIMARY} strokeWidth="1" />
-      <rect x="22" y="19" width="4" height="4" rx="1" fill="#FEF2F2" stroke={PRIMARY} strokeWidth="1" />
-    </svg>
-  );
+const TABS = [
+  { id: "overview", label: "Tổng quan", icon: "🏠" },
+  { id: "attendance", label: "Chuyên cần", icon: "📅" },
+  { id: "grades", label: "Điểm số", icon: "📊" },
+  { id: "messages", label: "Thông báo", icon: "🔔" },
+] as const;
+
+function Card({ title, message }: { title: string; message: ReactNode }) {
+  return <div style={{ backgroundColor: "white", borderRadius: 24, padding: 20, marginBottom: 12, boxShadow: "0 2px 16px rgba(0,0,0,0.08)" }}><div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>{title}</div><div style={{ color: "#374151", fontSize: 14 }}>{message}</div></div>;
 }
-
-function CalendarIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PRIMARY} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-
-function StarIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill={filled ? "#F59E0B" : "none"} stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  );
-}
-
-function gradeLabel(score: number): { label: string; color: string; bg: string } {
-  if (score >= 9) return { label: "Xuất sắc", color: "#15803D", bg: "#DCFCE7" };
-  if (score >= 8) return { label: "Giỏi", color: "#1D4ED8", bg: "#DBEAFE" };
-  if (score >= 6.5) return { label: "Khá", color: "#B45309", bg: "#FEF3C7" };
-  return { label: "Trung bình", color: "#6B7280", bg: "#F3F4F6" };
-}
-
-function stars(score: number) {
-  const filled = score >= 9 ? 5 : score >= 8 ? 4 : score >= 6.5 ? 3 : 2;
-  return Array.from({ length: 5 }, (_, i) => i < filled);
-}
-
-const GRADES = [
-  { subject: "Kiểm tra Miệng", score: 8.5, icon: "🗣️" },
-  { subject: "Kiểm tra 15 Phút", score: 9.0, icon: "✏️" },
-  { subject: "Thi Học Kỳ 1", score: 8.0, icon: "📋" },
-];
-
-const avg = +(GRADES.reduce((s, g) => s + g.score, 0) / GRADES.length).toFixed(1);
 
 export default function ParentDashboard() {
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]["id"]>("overview");
+  const [studentName, setStudentName] = useState("Chưa có dữ liệu");
+  const [studentClass, setStudentClass] = useState("Chưa có lớp");
+  const [studentInitial, setStudentInitial] = useState("?");
+  const [studentLoaded, setStudentLoaded] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    getStudents()
+      .then((items) => {
+        if (!mounted) return;
+        const firstStudent = items[0];
+        if (!firstStudent) return;
+        setStudentName(firstStudent.name || "Chưa có dữ liệu");
+        setStudentClass(firstStudent.cls || "Chưa có lớp");
+        setStudentInitial((firstStudent.name?.trim()?.charAt(0) || "?").toUpperCase());
+        setStudentLoaded(true);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const quickStats = useMemo(() => [
+    { label: "Trạng thái", value: studentLoaded ? "Đã đồng bộ" : "Đang chờ", accent: studentLoaded ? "#15803D" : "#D97706" },
+    { label: "Đi học lễ", value: "—", accent: "#4F46E5" },
+    { label: "Đi học giáo lý", value: "—", accent: "#A855F7" },
+  ], [studentLoaded]);
+
   return (
-    <div
-      style={{
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        backgroundColor: "#F8FAFC",
-        position: "absolute",
-        inset: 0,
-        maxWidth: "430px",
-        margin: "0 auto",
-        overflowY: "auto",
-        overflowX: "hidden",
-        scrollbarWidth: "none",
-      }}
-    >
-      {/* Header banner */}
-      <div
-        style={{
-          background: `linear-gradient(135deg, ${PRIMARY} 0%, #8B1A1A 100%)`,
-          paddingTop: "max(env(safe-area-inset-top, 0px) + 20px, 52px)",
-          paddingBottom: 24,
-          paddingLeft: 20,
-          paddingRight: 20,
-        }}
-      >
+    <div style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif", backgroundColor: "#F8FAFC", position: "absolute", inset: 0, maxWidth: 430, margin: "0 auto", overflowY: "auto", overflowX: "hidden" }}>
+      <div style={{ background: `linear-gradient(135deg, ${PRIMARY} 0%, #8B1A1A 100%)`, paddingTop: "max(env(safe-area-inset-top, 0px) + 20px, 52px)", paddingBottom: 24, paddingLeft: 20, paddingRight: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* Emblem */}
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              backgroundColor: "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
-              flexShrink: 0,
-            }}
-          >
-            <ChurchIcon />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase" }}>
-              Tra cứu học tập
-            </p>
-            <h1 style={{ color: "white", fontSize: 16, fontWeight: 700, lineHeight: 1.3, marginTop: 2 }}>
-              Xứ đoàn Trung Mỹ Tây
-            </h1>
+          <div style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: "white", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 24 }}>{studentInitial}</div>
+          <div>
+            <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", margin: 0 }}>Tra cứu học tập</p>
+            <h1 style={{ color: "white", fontSize: 16, fontWeight: 700, margin: "2px 0 0 0" }}>Xứ đoàn Trung Mỹ Tây</h1>
+            <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, margin: "4px 0 0 0" }}>{studentName}</p>
           </div>
         </div>
       </div>
 
-      {/* Cards container */}
-      <div style={{ padding: "0 16px 32px", marginTop: -1 }}>
-
-        {/* Student Identity Card */}
-        <div
-          style={{
-            backgroundColor: "white",
-            borderRadius: 24,
-            padding: 20,
-            marginTop: 16,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
-            display: "flex",
-            alignItems: "center",
-            gap: 16,
-          }}
-        >
-          {/* Avatar */}
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: "50%",
-              background: "linear-gradient(135deg, #7C3AED, #4F46E5)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-              boxShadow: "0 4px 12px rgba(124,58,237,0.3)",
-            }}
-          >
-            <span style={{ fontSize: 28, fontWeight: 700, color: "white" }}>B</span>
-          </div>
-
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: 17, fontWeight: 700, color: "#111827", lineHeight: 1.2 }}>
-              Maria Nguyễn Thị B
-            </h2>
-            <p style={{ fontSize: 13, color: "#6B7280", marginTop: 3 }}>Nghĩa Sĩ 2</p>
-            <div style={{ marginTop: 8 }}>
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 5,
-                  backgroundColor: "#DCFCE7",
-                  color: "#15803D",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  borderRadius: 20,
-                  paddingLeft: 10,
-                  paddingRight: 10,
-                  paddingTop: 4,
-                  paddingBottom: 4,
-                }}
-              >
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                    backgroundColor: "#16A34A",
-                    display: "inline-block",
-                  }}
-                />
-                Đang theo học
-              </span>
-            </div>
-          </div>
+      <div style={{ padding: "12px 16px 0" }}>
+        <div style={{ display: "flex", gap: 8, backgroundColor: "white", padding: 8, borderRadius: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                flex: 1,
+                border: 0,
+                backgroundColor: activeTab === tab.id ? "#FEF2F2" : "transparent",
+                borderRadius: 12,
+                padding: "10px 8px",
+                cursor: "pointer",
+                color: activeTab === tab.id ? PRIMARY : "#6B7280",
+                fontWeight: activeTab === tab.id ? 700 : 500,
+              }}
+            >
+              <div style={{ fontSize: 18 }}>{tab.icon}</div>
+              <div style={{ fontSize: 11, marginTop: 4 }}>{tab.label}</div>
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* Attendance Card */}
-        <div
-          style={{
-            backgroundColor: "white",
-            borderRadius: 24,
-            padding: 20,
-            marginTop: 12,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-            <CalendarIcon />
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: "#111827" }}>Chuyên Cần</h3>
-            <span style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 500, marginLeft: "auto" }}>
-              Năm học 2025–2026
-            </span>
-          </div>
-
-          {/* Mass attendance */}
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-              <div>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Đã đi lễ</span>
-                <span style={{ fontSize: 12, color: "#6B7280", marginLeft: 6 }}>14 / 15 buổi</span>
-              </div>
-              <span style={{ fontSize: 14, fontWeight: 700, color: PRIMARY }}>93%</span>
-            </div>
-            <div style={{ height: 8, borderRadius: 8, backgroundColor: "#F3F4F6", overflow: "hidden" }}>
-              <div
-                style={{
-                  height: "100%",
-                  width: "93%",
-                  borderRadius: 8,
-                  background: `linear-gradient(90deg, ${PRIMARY}, #E05252)`,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Catechism attendance */}
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-              <div>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Đi học giáo lý</span>
-                <span style={{ fontSize: 12, color: "#6B7280", marginLeft: 6 }}>15 / 15 buổi</span>
-              </div>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "#15803D" }}>100%</span>
-            </div>
-            <div style={{ height: 8, borderRadius: 8, backgroundColor: "#F3F4F6", overflow: "hidden" }}>
-              <div
-                style={{
-                  height: "100%",
-                  width: "100%",
-                  borderRadius: 8,
-                  background: "linear-gradient(90deg, #16A34A, #4ADE80)",
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Absence note */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 14,
-              backgroundColor: "#FFF7ED",
-              borderRadius: 12,
-              padding: "8px 12px",
-            }}
-          >
-            <span style={{ fontSize: 15 }}>📌</span>
-            <span style={{ fontSize: 12, color: "#92400E", fontWeight: 500 }}>
-              1 buổi lễ vắng có phép — 12/01/2026
-            </span>
-          </div>
-        </div>
-
-        {/* Grades Card */}
-        <div
-          style={{
-            backgroundColor: "white",
-            borderRadius: 24,
-            padding: 20,
-            marginTop: 12,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 17 }}>📊</span>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: "#111827" }}>Bảng Điểm Học Kỳ 1</h3>
-          </div>
-          <p style={{ fontSize: 12, color: "#9CA3AF", marginBottom: 16 }}>Năm học 2025–2026</p>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {GRADES.map((g) => {
-              const { label, color, bg } = gradeLabel(g.score);
-              const starFill = stars(g.score);
-              return (
-                <div
-                  key={g.subject}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    backgroundColor: "#F9FAFB",
-                    borderRadius: 14,
-                    padding: "10px 14px",
-                  }}
-                >
-                  <span style={{ fontSize: 20, flexShrink: 0 }}>{g.icon}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>{g.subject}</p>
-                    <div style={{ display: "flex", gap: 2, marginTop: 3 }}>
-                      {starFill.map((f, i) => <StarIcon key={i} filled={f} />)}
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-                    <span style={{ fontSize: 20, fontWeight: 800, color: "#111827", lineHeight: 1 }}>
-                      {g.score.toFixed(1)}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 10,
-                        fontWeight: 700,
-                        color,
-                        backgroundColor: bg,
-                        borderRadius: 20,
-                        paddingLeft: 7,
-                        paddingRight: 7,
-                        paddingTop: 2,
-                        paddingBottom: 2,
-                      }}
-                    >
-                      {label}
-                    </span>
-                  </div>
+      <div style={{ padding: 16 }}>
+        {activeTab === "overview" && (
+          <>
+            <Card title="Hồ sơ" message={<><div style={{ fontWeight: 700, color: "#111827" }}>{studentName}</div><div style={{ color: "#6B7280", marginTop: 4 }}>{studentClass}</div><div style={{ marginTop: 8, color: "#15803D", fontSize: 13 }}>Dữ liệu đồng bộ từ API</div></>} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+              {quickStats.map((stat) => (
+                <div key={stat.label} style={{ backgroundColor: "white", borderRadius: 20, padding: 16, boxShadow: "0 2px 16px rgba(0,0,0,0.08)" }}>
+                  <div style={{ fontSize: 12, color: "#9CA3AF" }}>{stat.label}</div>
+                  <div style={{ marginTop: 8, fontSize: 22, fontWeight: 800, color: stat.accent }}>{stat.value}</div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Average */}
-          <div
-            style={{
-              marginTop: 14,
-              borderTop: "1px solid #F3F4F6",
-              paddingTop: 14,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <span style={{ fontSize: 14, fontWeight: 700, color: "#374151" }}>Điểm trung bình</span>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span
-                style={{
-                  fontSize: 22,
-                  fontWeight: 800,
-                  color: PRIMARY,
-                }}
-              >
-                {avg}
-              </span>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: gradeLabel(avg).color,
-                  backgroundColor: gradeLabel(avg).bg,
-                  borderRadius: 20,
-                  paddingLeft: 8,
-                  paddingRight: 8,
-                  paddingTop: 3,
-                  paddingBottom: 3,
-                }}
-              >
-                {gradeLabel(avg).label}
-              </span>
+              ))}
             </div>
-          </div>
-        </div>
+            <Card title="Sổ liên lạc" message={studentLoaded ? "Bạn có thể xem chuyên cần, điểm số và thông báo từ các tab bên trên." : "Đang chờ dữ liệu từ API."} />
+          </>
+        )}
 
-        {/* Footer notice */}
-        <div style={{ marginTop: 20, paddingLeft: 4, paddingRight: 4 }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 18 }}>✝️</span>
-          </div>
-          <p
-            style={{
-              fontSize: 11,
-              color: "#9CA3AF",
-              textAlign: "center",
-              lineHeight: 1.6,
-            }}
-          >
-            Dữ liệu được cập nhật tự động từ hệ thống Xứ đoàn.{"\n"}
-            Mọi thắc mắc xin liên hệ Giáo lý viên phụ trách.
-          </p>
-        </div>
+        {activeTab === "attendance" && (
+          <>
+            <Card title="Chuyên cần" message={<><div style={{ fontWeight: 700, color: "#111827" }}>Chưa có dữ liệu chuyên cần</div><div style={{ color: "#6B7280", marginTop: 4 }}>Khi backend bổ sung endpoint, lịch sử chuyên cần sẽ hiển thị ở đây.</div></>} />
+            <Card title="Nhận xét" message="Con vẫn đang được theo dõi đồng bộ theo lớp." />
+          </>
+        )}
 
-        <div style={{ height: "max(env(safe-area-inset-bottom, 0px), 8px)" }} />
+        {activeTab === "grades" && (
+          <>
+            <Card title="Điểm số" message={<><div style={{ fontWeight: 700, color: "#111827" }}>Chưa có bảng điểm</div><div style={{ color: "#6B7280", marginTop: 4 }}>Giao diện đã sẵn sàng để nối endpoint điểm số sau.</div></>} />
+            <Card title="Xếp loại" message="—" />
+          </>
+        )}
+
+        {activeTab === "messages" && (
+          <>
+            <Card title="Thông báo" message={<><div style={{ fontWeight: 700, color: "#111827" }}>Chưa có thông báo mới</div><div style={{ color: "#6B7280", marginTop: 4 }}>Sẽ hiển thị nhắc lễ, nghỉ học và cập nhật lớp khi có dữ liệu.</div></>} />
+            <Card title="Ghi chú" message="Bạn có thể quay lại các tab khác để xem hồ sơ, chuyên cần và điểm số." />
+          </>
+        )}
       </div>
     </div>
   );

@@ -4,10 +4,14 @@ import ScannerScreen from "./ScannerScreen";
 import GradeScreen from "./GradeScreen";
 import ParentDashboard from "./ParentDashboard";
 import AdminDashboard from "./AdminDashboard";
+import LeaderDashboard from "./LeaderDashboard";
+import TeacherDashboard from "./TeacherDashboard";
+import StudentDashboard from "./StudentDashboard";
 
 const PRIMARY = "#B22222";
 
 type Screen = "scanner" | "grades" | "parent";
+type Role = "admin" | "leader" | "teacher" | "student" | null;
 
 const NAV_ITEMS: { id: Screen; label: string }[] = [
   { id: "grades", label: "Bảng điểm" },
@@ -58,6 +62,7 @@ export default function App() {
   const [direction, setDirection] = useState<"left" | "right">("right");
   const [transitioning, setTransitioning] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 900);
+  const [userRole, setUserRole] = useState<Role>(null);
   const animRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -84,9 +89,19 @@ export default function App() {
   function handlePinSuccess() {
     setAuthenticated(true);
     setTimeout(() => setPinVisible(false), 50);
+    // Simulate role selection - normally would come from backend
+    const roles: Role[] = ["admin", "leader", "teacher", "student"];
+    const randomRole = roles[Math.floor(Math.random() * roles.length)];
+    setUserRole(randomRole);
   }
 
-  if (isDesktop && authenticated) return <AdminDashboard />;
+  if (isDesktop && authenticated) {
+    if (userRole === "admin") return <AdminDashboard />;
+    if (userRole === "leader") return <LeaderDashboard />;
+    if (userRole === "teacher") return <TeacherDashboard />;
+    if (userRole === "student") return <StudentDashboard />;
+    return <AdminDashboard />; // Default
+  }
 
   // PIN gate — slides up and fades out on success
   if (pinVisible) {

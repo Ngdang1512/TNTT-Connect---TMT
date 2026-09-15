@@ -1,23 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { parseExcelFile } from "./utils/importStudents";
+import { bulkCreateStudents, createStudent, deleteStudent, getStudents, updateStudent } from "./api/tnttApi";
 
 const PRIMARY = "#B22222";
 const SIDEBAR_W = 230;
-
-// ── sample data ──────────────────────────────────────────────────────────────
-const ALL_STUDENTS = [
-  { id: "QR-001", name: "Nguyễn Văn An", christian: "Giuse", cls: "Chiên Con 1", phone: "0901 234 567" },
-  { id: "QR-002", name: "Trần Thị Bình", christian: "Maria", cls: "Chiên Con 2", phone: "0912 345 678" },
-  { id: "QR-003", name: "Lê Minh Cường", christian: "Phêrô", cls: "Nghĩa Sĩ 1", phone: "0923 456 789" },
-  { id: "QR-004", name: "Phạm Thu Dung", christian: "Anna", cls: "Nghĩa Sĩ 2", phone: "0934 567 890" },
-  { id: "QR-005", name: "Hoàng Văn Em", christian: "Phaolô", cls: "Hiệp Sĩ A", phone: "0945 678 901" },
-  { id: "QR-006", name: "Vũ Thị Phương", christian: "Têrêsa", cls: "Thiếu Nhi 1", phone: "0956 789 012" },
-  { id: "QR-007", name: "Đặng Minh Giang", christian: "Micae", cls: "Chiên Con 1", phone: "0967 890 123" },
-  { id: "QR-008", name: "Bùi Thị Hoa", christian: "Catarina", cls: "Nghĩa Sĩ 1", phone: "0978 901 234" },
-  { id: "QR-009", name: "Ngô Quang Hùng", christian: "Đaminh", cls: "Hiệp Sĩ A", phone: "0989 012 345" },
-  { id: "QR-010", name: "Đinh Thị Lan", christian: "Lucia", cls: "Thiếu Nhi 2", phone: "0990 123 456" },
-  { id: "QR-011", name: "Phan Văn Long", christian: "Antôn", cls: "Chiên Con 2", phone: "0901 234 111" },
-  { id: "QR-012", name: "Lý Thị Mai", christian: "Rosa", cls: "Nghĩa Sĩ 2", phone: "0912 345 222" },
-];
 
 const NAV = [
   { icon: "📊", label: "Tổng quan", id: "overview" },
@@ -34,7 +20,7 @@ function SearchIcon() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
     </svg>
-  );
+ π );
 }
 function EditIcon() {
   return (
@@ -69,7 +55,13 @@ function QrIcon() {
   );
 }
 
-type Student = typeof ALL_STUDENTS[0];
+type Student = {
+  id: string;
+  name: string;
+  christian: string;
+  cls: string;
+  phone: string;
+};
 
 interface ModalProps {
   editing: Student | null;
@@ -175,11 +167,34 @@ function Modal({ editing, onClose, onSave }: ModalProps) {
 export default function AdminDashboard() {
   const [activeNav, setActiveNav] = useState("students");
   const [search, setSearch] = useState("");
-  const [students, setStudents] = useState(ALL_STUDENTS);
+  const [students, setStudents] = useState<Student[]>([]);
   const [modal, setModal] = useState<"add" | Student | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [importLoading, setImportLoading] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const PAGE_SIZE = 8;
+
+  useEffect(() => {
+    let mounted = true;
+
+    getStudents()
+      .then((items) => {
+        if (mounted) {
+          setStudents(items);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setStudents([]);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filtered = students.filter(
     (s) =>
@@ -191,24 +206,79 @@ export default function AdminDashboard() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  function handleSave(s: Student) {
-    if (typeof modal === "object" && modal !== null) {
-      setStudents((prev) => prev.map((x) => (x.id === s.id ? s : x)));
-    } else {
-      setStudents((prev) => [s, ...prev]);
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.currentTarget.files;
+    if (!files?.length) return;
+
+    setImportLoading(true);
+    setImportMessage("Đang tải file...");
+
+    try {
+      const newStudents = [];
+      for (const file of Array.from(files)) {
+        const parsed = await parseExcelFile(file);
+        newStudents.push(...parsed);
+      }
+
+      const existing = await getStudents();
+      const seen = new Set(existing.map((s) => `${s.name}-${s.cls}`));
+      const added = newStudents.filter((s) => !seen.has(`${s.name}-${s.cls}`));
+
+      if (added.length > 0) {
+        const created = await bulkCreateStudents(added);
+        setStudents((prev) => [...created, ...prev]);
+        setImportMessage(`✓ Nhập thành công ${created.length} học sinh!`);
+      } else {
+        setImportMessage("✓ Không có học sinh mới để nhập.");
+      }
+
+      setTimeout(() => setImportMessage(""), 3000);
+    } catch (error) {
+      setImportMessage("✗ Lỗi: Không thể tải file. Vui lòng kiểm tra định dạng.");
+      setTimeout(() => setImportMessage(""), 3000);
+    } finally {
+      setImportLoading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    setModal(null);
+  };
+
+  function handleSave(s: Student) {
+    const payload = {
+      name: s.name,
+      christian: s.christian,
+      cls: s.cls,
+      phone: s.phone,
+    };
+
+    const action = typeof modal === "object" && modal !== null
+      ? updateStudent(s.id, payload)
+      : createStudent(payload);
+
+    action
+      .then((savedStudent) => {
+        setStudents((prev) =>
+          typeof modal === "object" && modal !== null
+            ? prev.map((x) => (x.id === savedStudent.id ? savedStudent : x))
+            : [savedStudent, ...prev]
+        );
+        setModal(null);
+      })
+      .catch(() => setImportMessage("✗ Lưu thất bại. Vui lòng thử lại."));
   }
 
   function handleDelete(id: string) {
-    setStudents((prev) => prev.filter((s) => s.id !== id));
-    setDeleteId(null);
+    deleteStudent(id)
+      .then(() => {
+        setStudents((prev) => prev.filter((s) => s.id !== id));
+        setDeleteId(null);
+      })
+      .catch(() => setImportMessage("✗ Xóa thất bại. Vui lòng thử lại."));
   }
 
   const STATS = [
-    { label: "Tổng số Thiếu nhi", value: students.length + 338, icon: "👥", color: "#EEF2FF", accent: "#4F46E5" },
-    { label: "Tổng số GLV", value: 28, icon: "👨‍🏫", color: "#FEF3C7", accent: "#D97706" },
-    { label: "Điểm danh hôm nay", value: "92%", icon: "✅", color: "#DCFCE7", accent: "#16A34A" },
+    { label: "Tổng số Thiếu nhi", value: students.length, icon: "👥", color: "#EEF2FF", accent: "#4F46E5" },
+    { label: "Tổng số GLV", value: 0, icon: "👨‍🏫", color: "#FEF3C7", accent: "#D97706" },
+    { label: "Điểm danh hôm nay", value: "—", icon: "✅", color: "#DCFCE7", accent: "#16A34A" },
   ];
 
   return (
@@ -368,6 +438,20 @@ export default function AdminDashboard() {
             ))}
           </div>
 
+          {importMessage && (
+            <div style={{
+              backgroundColor: importMessage.includes("✓") ? "#DCFCE7" : "#FEE2E2",
+              color: importMessage.includes("✓") ? "#15803D" : "#B91C1C",
+              borderRadius: 10,
+              padding: "12px 16px",
+              marginBottom: 16,
+              fontSize: 13,
+              fontWeight: 500,
+            }}>
+              {importMessage}
+            </div>
+          )}
+
           {/* Table card */}
           <div style={{ backgroundColor: "white", borderRadius: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.07)", overflow: "hidden" }}>
             {/* Table header row */}
@@ -398,6 +482,34 @@ export default function AdminDashboard() {
               >
                 <span style={{ fontSize: 16 }}>＋</span> Thêm thiếu nhi mới
               </button>
+
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={importLoading}
+                style={{
+                  display: "flex", alignItems: "center", gap: 7,
+                  backgroundColor: "#10B981", color: "white",
+                  border: "none", borderRadius: 10,
+                  padding: "9px 16px", fontSize: 13.5, fontWeight: 600,
+                  cursor: importLoading ? "not-allowed" : "pointer",
+                  boxShadow: "0 2px 8px rgba(16,185,129,0.25)",
+                  transition: "opacity 0.15s",
+                  opacity: importLoading ? 0.7 : 1,
+                }}
+                onMouseEnter={(e) => !importLoading && (e.currentTarget.style.opacity = "0.88")}
+                onMouseLeave={(e) => !importLoading && (e.currentTarget.style.opacity = "1")}
+              >
+                <span style={{ fontSize: 16 }}>📥</span> {importLoading ? "Đang nhập..." : "Nhập Excel"}
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".xlsx,.xls,.csv"
+                onChange={handleImportExcel}
+                style={{ display: "none" }}
+              />
             </div>
 
             {/* Table */}

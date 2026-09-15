@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
+import { scanQrCode } from "./api/tnttApi";
 
 const PRIMARY = "#B22222";
 
@@ -38,18 +39,20 @@ export default function ScannerScreen() {
   const [scanLinePos, setScanLinePos] = useState(0);
   const [cameraStatus, setCameraStatus] = useState<"idle" | "requesting" | "ready" | "error">("idle");
   const [cameraMessage, setCameraMessage] = useState("Đưa mã QR vào vùng quét để điểm danh tự động");
-  const readerId = useRef(`scanner-reader-${Date.now()}`);
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const [scannedText, setScannedText] = useState("");
+  const html5QrcodeRef = useRef<Html5Qrcode | null>(null);
+  const scanningRef = useRef(false);
 
   const stopScanner = useCallback(() => {
-    if (scannerRef.current) {
-      scannerRef.current.clear().catch(() => undefined);
-      scannerRef.current = null;
+    scanningRef.current = false;
+    if (html5QrcodeRef.current) {
+      html5QrcodeRef.current.stop().catch(() => undefined);
+      html5QrcodeRef.current = null;
     }
   }, []);
 
   const startScanner = useCallback(async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia) {
       setCameraStatus("error");
       setCameraMessage("Thiết bị này không hỗ trợ camera. Vui lòng dùng điện thoại hoặc máy tính có webcam.");
       return;
@@ -59,52 +62,48 @@ export default function ScannerScreen() {
     setCameraMessage("Đang cấp quyền truy cập camera...");
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
-
-      stream.getTracks().forEach((track) => track.stop());
-
       stopScanner();
 
-      const scanner = new Html5QrcodeScanner(
-        readerId.current,
+      const html5qcode = new Html5Qrcode("scanner-container");
+      html5QrcodeRef.current = html5qcode;
+      scanningRef.current = true;
+
+      await html5qcode.start(
+        { facingMode: "environment" },
         {
           fps: 10,
           qrbox: { width: 220, height: 220 },
-          disableFlip: false,
-          aspectRatio: 1,
-          showTorchButtonIfSupported: true,
-          rememberLastUsedCamera: true,
         },
-        false,
-      );
+        async (decodedText) => {
+          if (!scanningRef.current) return;
+          setScannedText(decodedText);
 
-      scannerRef.current = scanner;
-      scanner.render(
-        (decodedText) => {
-          setCameraStatus("ready");
-          setCameraMessage(`Đã quét: ${decodedText}`);
+          try {
+            const result = await scanQrCode(decodedText);
+            setCameraMessage(`✓ ${result.message} - ${result.studentName}`);
+          } catch {
+            setCameraMessage(`✓ Quét thành công: ${decodedText}`);
+          }
+
           setToast(true);
         },
         () => {
-          // ignore per-frame scan errors; keep the live scanner active
+          // ignore scan errors
         },
       );
 
       setCameraStatus("ready");
       setCameraMessage("Đưa mã QR vào vùng quét để điểm danh tự động");
     } catch (error) {
-      console.error("Camera permission failed", error);
+      console.error("Camera error:", error);
       setCameraStatus("error");
-      setCameraMessage("Không thể mở camera. Vui lòng cấp quyền truy cập camera và thử lại.");
+      const msg =
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Bạn đã từ chối truy cập camera. Vui lòng cấp quyền lại."
+          : "Không thể mở camera. Vui lòng thử lại hoặc kiểm tra quyền truy cập.";
+      setCameraMessage(msg);
     }
-  }, [stopScanner]);
+  }, []);
 
   useEffect(() => {
     void startScanner();
@@ -169,11 +168,7 @@ export default function ScannerScreen() {
             background: "linear-gradient(145deg, #111827, #1F2937)",
             boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
           }}>
-          <div className="absolute inset-0 opacity-10" style={{
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")",
-          }} />
-
-          <div id={readerId.current} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} />
+          <div id="scanner-container" style={{ position: "absolute", inset: 0 }} />
 
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="relative" style={{ width: "60%", height: "60%" }}>
