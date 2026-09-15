@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TNTT_Connect_API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1f67b162515d0385a318ee6293d285da5934f6df")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ea73e4da52c80e8d6bf5d743093d89d248d59b8")]
 [assembly: System.Reflection.AssemblyProductAttribute("TNTT_Connect_API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TNTT_Connect_API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
