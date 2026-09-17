@@ -1,0 +1,12 @@
+Using launch settings from D:\Code\TNTT-Connect---TMT\TNTT_Connect_API\Properties\launchSettings.json...
+Building...
+D:\Code\TNTT-Connect---TMT\TNTT_Connect_API\TNTT_Connect_API.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
+D:\Code\TNTT-Connect---TMT\TNTT_Connect_API\TNTT_Connect_API.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://0.0.0.0:5219
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Code\TNTT-Connect---TMT\TNTT_Connect_API

@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? "Server=localhost,1433;Database=TNTT_Connect_DB;User Id=sa;Password=TnttConnect@2026;TrustServerCertificate=True;";
+    ?? "Server=(localdb)\\MSSQLLocalDB;Database=TNTT_Connect_DB;Trusted_Connection=True;TrustServerCertificate=True;";
 
 // 1. Cấu hình kết nối SQL Server
 builder.Services.AddDbContext<AppDbContext>(options =>
