@@ -1,0 +1,8 @@
+bin/
+obj/
+.env
+.env.local
+.DS_Store
+*.user
+*.suo
+*.log

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "dockerfile",
+    "context": "."
+  },
+  "deploy": {
+    "numReplicas": 1,
+    "startCommand": "dotnet TNTT_Connect_API.dll",
+    "restartPolicyMaxRetries": 10,
+    "restartPolicyWindowMs": 60000
+  }
+}
