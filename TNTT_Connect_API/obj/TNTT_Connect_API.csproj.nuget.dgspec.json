@@ -1,30 +1,30 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj": {}
+    "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj": {}
   },
   "projects": {
-    "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj": {
+    "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj",
+        "projectUniqueName": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj",
         "projectName": "TNTT_Connect_API",
-        "projectPath": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj",
-        "packagesPath": "C:\\Users\\NguyễnPhúcHảiĐăng\\.nuget\\packages\\",
-        "outputPath": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\obj\\",
+        "projectPath": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj",
+        "packagesPath": "/Users/admin/.nuget/packages/",
+        "outputPath": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\NguyễnPhúcHảiĐăng\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "/Users/admin/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "/usr/local/share/dotnet/library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -39,11 +39,10 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.100"
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
@@ -52,17 +51,17 @@
             },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.12, )"
+              "version": "[8.0.12, )"
             },
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
               "target": "Package",
-              "version": "[10.0.12, )"
+              "version": "[8.0.12, )"
             },
-            "Microsoft.EntityFrameworkCore.SqlServer": {
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
               "target": "Package",
-              "version": "[10.0.12, )"
+              "version": "[8.0.4, )"
             }
           },
           "imports": [
@@ -84,7 +83,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.102/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
