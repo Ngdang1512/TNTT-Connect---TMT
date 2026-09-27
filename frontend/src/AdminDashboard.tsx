@@ -1,19 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { parseExcelFile } from "./utils/importStudents";
-import { bulkCreateStudents, createStudent, deleteStudent, getStudents, updateStudent } from "./api/tnttApi";
+import { compareVietnamesePersonNames } from "./utils/vietnameseSort";
+import { bulkCreateStudents, createStudent, deleteStudent, getAcademicYears, getClasses, getManagedUsers, getStudents, updateStudent, type ClassItem, type CurrentUser } from "./api/tnttApi";
+import UserManagement from "./UserManagement";
+import ClassManagement from "./ClassManagement";
+import StudentQrDialog from "./StudentQrDialog";
+import { AttendanceOperations, GradeOperations, ReportsOperations } from "./OperationsPanels";
+import {
+  BookOpenCheck, CalendarDays, ChevronRight, CircleHelp, Download,
+  FileBarChart, GraduationCap, LayoutDashboard, Plus, QrCode, Search,
+  LogOut, ShieldCheck, Sparkles, Trash2, Upload, Users, UsersRound
+} from "lucide-react";
+import "./admin-design.css";
 
 const PRIMARY = "#B22222";
 const SIDEBAR_W = 230;
 
 const NAV = [
-  { icon: "📊", label: "Tổng quan", id: "overview" },
-  { icon: "👥", label: "Hồ sơ Thiếu nhi", id: "students" },
-  { icon: "👨‍🏫", label: "Giáo lý viên", id: "teachers" },
-  { icon: "🏫", label: "Quản lý Lớp", id: "classes" },
-  { icon: "📈", label: "Báo cáo & Xuất Excel", id: "reports" },
+  { icon: LayoutDashboard, label: "Tổng quan", id: "overview" },
+  { icon: UsersRound, label: "Hồ sơ Thiếu nhi", id: "students" },
+  { icon: ShieldCheck, label: "Tài khoản & phân quyền", id: "teachers" },
+  { icon: GraduationCap, label: "Quản lý Lớp", id: "classes" },
+  { icon: BookOpenCheck, label: "Chuyên cần", id: "attendance" },
+  { icon: GraduationCap, label: "Điểm số", id: "grades" },
+  { icon: FileBarChart, label: "Báo cáo & Xuất Excel", id: "reports" },
 ];
-
-const CLASS_OPTIONS = ["Chiên Con 1", "Chiên Con 2", "Nghĩa Sĩ 1", "Nghĩa Sĩ 2", "Hiệp Sĩ A", "Thiếu Nhi 1", "Thiếu Nhi 2"];
 
 function SearchIcon() {
   return (
@@ -59,25 +70,30 @@ type Student = {
   id: string;
   name: string;
   christian: string;
+  gender?: string;
+  dateOfBirth?: string;
+  notes?: string;
   cls: string;
   phone: string;
+  classGroupId?: string;
 };
 
 interface ModalProps {
   editing: Student | null;
   onClose: () => void;
   onSave: (s: Student) => void;
+  classes: ClassItem[];
 }
 
-function Modal({ editing, onClose, onSave }: ModalProps) {
+function Modal({ editing, onClose, onSave, classes }: ModalProps) {
   const [form, setForm] = useState<Student>(
-    editing ?? { id: `QR-${String(Date.now()).slice(-3)}`, name: "", christian: "", cls: CLASS_OPTIONS[0], phone: "" }
+    editing ?? { id: `QR-${String(Date.now()).slice(-3)}`, name: "", christian: "", gender: "", dateOfBirth: "", notes: "", cls: classes[0]?.name ?? "", phone: "", classGroupId: classes[0]?.id }
   );
   const set = (k: keyof Student, v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const valid = form.name.trim() && form.christian.trim() && form.phone.trim();
+  const valid = form.name.trim() && form.classGroupId;
 
   return (
-    <div
+    <div className="student-modal-backdrop"
       style={{
         position: "fixed", inset: 0, zIndex: 100,
         backgroundColor: "rgba(0,0,0,0.4)",
@@ -85,7 +101,7 @@ function Modal({ editing, onClose, onSave }: ModalProps) {
       }}
       onClick={onClose}
     >
-      <div
+      <div className="student-modal"
         style={{
           backgroundColor: "white", borderRadius: 20, padding: 28, width: 420,
           boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
@@ -121,18 +137,24 @@ function Modal({ editing, onClose, onSave }: ModalProps) {
               />
             </div>
           ))}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <div><label style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", display: "block", marginBottom: 5 }}>Giới tính</label><select value={form.gender ?? ""} onChange={e => set("gender", e.target.value)} style={{ width: "100%", padding: "9px 12px", border: "1.5px solid #E5E7EB", borderRadius: 10, background: "white" }}><option value="">Chưa rõ</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>
+            <div><label style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", display: "block", marginBottom: 5 }}>Ngày sinh</label><input type="date" value={form.dateOfBirth ?? ""} onChange={e => set("dateOfBirth", e.target.value)} style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1.5px solid #E5E7EB", borderRadius: 10 }} /></div>
+          </div>
+          <div><label style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", display: "block", marginBottom: 5 }}>Ghi chú</label><textarea value={form.notes ?? ""} onChange={e => set("notes", e.target.value)} rows={2} style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1.5px solid #E5E7EB", borderRadius: 10, resize: "vertical" }} /></div>
           <div>
             <label style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", display: "block", marginBottom: 5 }}>Lớp</label>
             <select
-              value={form.cls}
-              onChange={(e) => set("cls", e.target.value)}
+              value={form.classGroupId ?? ""}
+              onChange={(e) => { const item = classes.find(c => c.id === e.target.value); setForm(f => ({ ...f, classGroupId: e.target.value, cls: item?.name ?? "" })); }}
               style={{
                 width: "100%", border: "1.5px solid #E5E7EB", borderRadius: 10,
                 padding: "9px 12px", fontSize: 14, color: "#111827",
                 outline: "none", backgroundColor: "white",
               }}
             >
-              {CLASS_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+              <option value="" disabled>Chọn lớp</option>
+              {classes.map((c) => <option key={c.id} value={c.id}>{c.name} — {c.nganh}</option>)}
             </select>
           </div>
         </div>
@@ -164,17 +186,112 @@ function Modal({ editing, onClose, onSave }: ModalProps) {
   );
 }
 
-export default function AdminDashboard() {
-  const [activeNav, setActiveNav] = useState("students");
+type AdminDashboardProps = {
+  currentUser: CurrentUser;
+  onLogout: () => void;
+};
+
+function Overview({
+  studentCount,
+  teacherCount,
+  classItems,
+  onNavigate,
+  isAdmin,
+}: {
+  studentCount: number;
+  teacherCount: number;
+  classItems: ClassItem[];
+  onNavigate: (id: string) => void;
+  isAdmin: boolean;
+}) {
+  const metrics = [
+    { label: "Thiếu nhi", value: studentCount, detail: "Hồ sơ đang quản lý", icon: UsersRound },
+    { label: "Giáo lý viên", value: teacherCount, detail: "Tài khoản đang hoạt động", icon: Users },
+    { label: "Lớp hiện hành", value: classItems.length, detail: "Trong niên khóa hiện tại", icon: GraduationCap },
+  ];
+
+  return (
+    <section className="command-overview" aria-labelledby="overview-title">
+      <div className="overview-heading">
+        <div>
+          <h1 id="overview-title">Tổng quan điều hành</h1>
+          <p>Nắm nhanh tình hình xứ đoàn và tiếp tục công việc quan trọng.</p>
+        </div>
+        <button className="quiet-action" type="button" onClick={() => onNavigate("classes")}>
+          <CalendarDays size={17} /> Niên khóa hiện tại <ChevronRight size={16} />
+        </button>
+      </div>
+
+      <div className="operations-band">
+        <div className="operations-intro">
+          <span className="status-dot" aria-hidden="true" />
+          <div><strong>Hệ thống sẵn sàng</strong><span>Dữ liệu quản lý đang được đồng bộ</span></div>
+        </div>
+        <div className="metric-strip">
+          {metrics.map(({ label, value, detail, icon: Icon }) => (
+            <div className="metric-cell" key={label}>
+              <Icon size={19} aria-hidden="true" />
+              <div><span>{label}</span><strong>{value.toLocaleString("vi-VN")}</strong><small>{detail}</small></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="overview-grid">
+        <article className="action-panel">
+          <div className="panel-heading">
+            <div><h2>Bắt đầu công việc</h2><p>Các tác vụ được dùng thường xuyên nhất.</p></div>
+            <Sparkles size={20} aria-hidden="true" />
+          </div>
+          <div className="action-list">
+            <button type="button" onClick={() => onNavigate("students")}>
+              <span className="action-icon"><Plus size={19} /></span>
+              <span><strong>Thêm hoặc nhập thiếu nhi</strong><small>Cập nhật hồ sơ từ Excel theo từng lớp</small></span>
+              <ChevronRight size={18} />
+            </button>
+            <button type="button" onClick={() => onNavigate("classes")}>
+              <span className="action-icon"><BookOpenCheck size={19} /></span>
+              <span><strong>Phân công giáo lý viên</strong><small>Sắp xếp GLV phụ trách và GLV chính</small></span>
+              <ChevronRight size={18} />
+            </button>
+            <button type="button" onClick={() => onNavigate(isAdmin ? "teachers" : "attendance")}>
+              <span className="action-icon">{isAdmin ? <ShieldCheck size={19} /> : <BookOpenCheck size={19} />}</span>
+              <span><strong>{isAdmin ? "Quản lý tài khoản" : "Theo dõi chuyên cần"}</strong><small>{isAdmin ? "Cấp quyền BĐH và GLV an toàn" : "Xem và điều chỉnh điểm danh theo lớp"}</small></span>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </article>
+
+        <aside className="readiness-panel">
+          <div className="panel-heading"><div><h2>Mức độ sẵn sàng</h2><p>Kiểm tra dữ liệu trước khi vận hành.</p></div></div>
+          <div className="readiness-list">
+            <div><span><GraduationCap size={17} /> Danh sách lớp</span><strong>{classItems.length ? "Đã thiết lập" : "Cần thiết lập"}</strong></div>
+            <div><span><UsersRound size={17} /> Hồ sơ thiếu nhi</span><strong>{studentCount ? `${studentCount} hồ sơ` : "Chưa có dữ liệu"}</strong></div>
+            <div><span><Users size={17} /> Tài khoản GLV</span><strong>{teacherCount ? `${teacherCount} tài khoản` : "Cần bổ sung"}</strong></div>
+          </div>
+          <button className="support-link" type="button"><CircleHelp size={17} /> Hướng dẫn chuẩn bị dữ liệu</button>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+export default function AdminDashboard({ currentUser, onLogout }: AdminDashboardProps) {
+  const isAdmin = currentUser.roles.includes("SUPER_ADMIN");
+  const visibleNav = NAV.filter(item => isAdmin ? item.id !== "attendance" : item.id !== "teachers");
+  const [activeNav, setActiveNav] = useState("overview");
   const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
+  const [classItems, setClassItems] = useState<ClassItem[]>([]);
+  const [glvCount, setGlvCount] = useState(0);
   const [modal, setModal] = useState<"add" | Student | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [qrStudent, setQrStudent] = useState<Student | null>(null);
   const [page, setPage] = useState(1);
   const [importLoading, setImportLoading] = useState(false);
   const [importMessage, setImportMessage] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const PAGE_SIZE = 8;
 
   useEffect(() => {
     let mounted = true;
@@ -191,20 +308,42 @@ export default function AdminDashboard() {
         }
       });
 
+    getAcademicYears().then((years) => {
+      const current = years.find((year) => year.isCurrent) ?? years[0];
+      return current ? getClasses(current.id) : [];
+    }).then((items) => mounted && setClassItems(items.filter((item) => item.isActive))).catch(() => undefined);
+    if (isAdmin) getManagedUsers().then(users => mounted && setGlvCount(users.filter(user => user.status === 1 && user.roles.includes("TEACHER")).length)).catch(() => undefined);
+
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [activeNav, isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) setGlvCount(new Set(classItems.flatMap(item => item.teachers.map(teacher => teacher.userId))).size);
+  }, [classItems, isAdmin]);
+
+  useEffect(() => {
+    if (!classItems.length) {
+      setClassFilter("");
+      return;
+    }
+    if (!classItems.some(item => item.id === classFilter)) {
+      setClassFilter(classItems[0].id);
+      setPage(1);
+    }
+  }, [classItems, classFilter]);
 
   const filtered = students.filter(
-    (s) =>
+    (s) => (!classFilter || s.classGroupId === classFilter) && (
       s.name.toLowerCase().includes(search.toLowerCase()) ||
       s.christian.toLowerCase().includes(search.toLowerCase()) ||
       s.cls.toLowerCase().includes(search.toLowerCase()) ||
       s.id.toLowerCase().includes(search.toLowerCase())
-  );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    )
+  ).sort((a, b) => compareVietnamesePersonNames(a.name, b.name));
+  const totalPages = 1;
+  const paged = filtered;
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.currentTarget.files;
@@ -214,27 +353,40 @@ export default function AdminDashboard() {
     setImportMessage("Đang tải file...");
 
     try {
+      const years = await getAcademicYears();
+      const currentYear = years.find(year => year.isCurrent) ?? years[0];
+      const latestClasses = currentYear ? (await getClasses(currentYear.id)).filter(item => item.isActive) : [];
+      setClassItems(latestClasses);
+
       const newStudents = [];
       for (const file of Array.from(files)) {
         const parsed = await parseExcelFile(file);
         newStudents.push(...parsed);
       }
 
+      const prepared = newStudents.map((student) => {
+        const key = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+        const classItem = latestClasses.find((item) => key(item.name) === key(student.cls));
+        if (!classItem) throw new Error(`Không tìm thấy lớp ${student.cls}`);
+        return { ...student, classGroupId: classItem.id };
+      });
+
       const existing = await getStudents();
       const seen = new Set(existing.map((s) => `${s.name}-${s.cls}`));
-      const added = newStudents.filter((s) => !seen.has(`${s.name}-${s.cls}`));
+      const added = prepared.filter((s) => !seen.has(`${s.name}-${s.cls}`));
 
       if (added.length > 0) {
-        const created = await bulkCreateStudents(added);
-        setStudents((prev) => [...created, ...prev]);
-        setImportMessage(`✓ Nhập thành công ${created.length} học sinh!`);
+        await bulkCreateStudents(added);
+        const refreshed = await getStudents();
+        setStudents(refreshed);
+        setImportMessage(`✓ Nhập thành công ${added.length} thiếu nhi!`);
       } else {
-        setImportMessage("✓ Không có học sinh mới để nhập.");
+        setImportMessage("✓ Không có thiếu nhi mới để nhập.");
       }
 
       setTimeout(() => setImportMessage(""), 3000);
     } catch (error) {
-      setImportMessage("✗ Lỗi: Không thể tải file. Vui lòng kiểm tra định dạng.");
+      setImportMessage(`Lỗi nhập file: ${error instanceof Error ? error.message : "Vui lòng kiểm tra định dạng."}`);
       setTimeout(() => setImportMessage(""), 3000);
     } finally {
       setImportLoading(false);
@@ -246,8 +398,12 @@ export default function AdminDashboard() {
     const payload = {
       name: s.name,
       christian: s.christian,
+      gender: s.gender,
+      dateOfBirth: s.dateOfBirth,
+      notes: s.notes,
       cls: s.cls,
       phone: s.phone,
+      classGroupId: s.classGroupId,
     };
 
     const action = typeof modal === "object" && modal !== null
@@ -276,16 +432,17 @@ export default function AdminDashboard() {
   }
 
   const STATS = [
-    { label: "Tổng số Thiếu nhi", value: students.length, icon: "👥", color: "#EEF2FF", accent: "#4F46E5" },
-    { label: "Tổng số GLV", value: 0, icon: "👨‍🏫", color: "#FEF3C7", accent: "#D97706" },
-    { label: "Điểm danh hôm nay", value: "—", icon: "✅", color: "#DCFCE7", accent: "#16A34A" },
+    { label: "Tổng số Thiếu nhi", value: students.length, icon: UsersRound, color: "#F4EDEE", accent: "#9F1D2C" },
+    { label: "Tổng số GLV", value: glvCount, icon: Users, color: "#EEF2F7", accent: "#334155" },
+    { label: "Điểm danh hôm nay", value: "—", icon: BookOpenCheck, color: "#EDF6F2", accent: "#167A5B" },
   ];
 
   return (
-    <div style={{ display: "flex", height: "100%", fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif", backgroundColor: "#F3F4F6" }}>
+    <div className={`pastoral-shell ${isAdmin ? "admin-theme" : "bdh-theme"}`} style={{ display: "flex", height: "100%", fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif", backgroundColor: "#F3F4F6" }}>
 
       {/* Sidebar */}
       <aside
+        className="pastoral-sidebar"
         style={{
           width: SIDEBAR_W, flexShrink: 0,
           backgroundColor: PRIMARY,
@@ -296,13 +453,10 @@ export default function AdminDashboard() {
         {/* Logo */}
         <div style={{ padding: "28px 20px 24px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{
-              width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.2)",
-              display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0,
-            }}>✝️</div>
+            <div className="brand-mark" aria-hidden="true"><span>+</span></div>
             <div>
               <div style={{ color: "white", fontWeight: 800, fontSize: 14, lineHeight: 1.2 }}>TMT Connect</div>
-              <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, fontWeight: 500, marginTop: 1 }}>Admin Portal</div>
+              <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{isAdmin ? "Admin Portal" : "Ban Điều hành"}</div>
             </div>
           </div>
         </div>
@@ -311,8 +465,9 @@ export default function AdminDashboard() {
 
         {/* Nav */}
         <nav style={{ padding: "12px 8px", flex: 1 }}>
-          {NAV.map((item) => {
+          {visibleNav.map((item) => {
             const active = activeNav === item.id;
+            const Icon = item.icon;
             return (
               <button
                 key={item.id}
@@ -325,7 +480,7 @@ export default function AdminDashboard() {
                   transition: "background 0.15s",
                 }}
               >
-                <span style={{ fontSize: 16, flexShrink: 0 }}>{item.icon}</span>
+                <Icon size={18} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
                 <span style={{
                   fontSize: 13.5, fontWeight: active ? 600 : 400,
                   color: active ? "white" : "rgba(255,255,255,0.7)",
@@ -344,25 +499,26 @@ export default function AdminDashboard() {
         {/* Bottom user */}
         <div style={{ padding: "16px", borderTop: "1px solid rgba(255,255,255,0.12)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <div style={{
+            <div className="role-avatar-small" style={{
               width: 32, height: 32, borderRadius: "50%",
               backgroundColor: "rgba(255,255,255,0.25)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 14, color: "white", fontWeight: 700,
-            }}>A</div>
-            <div>
-              <div style={{ color: "white", fontSize: 12, fontWeight: 600 }}>Admin</div>
-              <div style={{ color: "rgba(255,255,255,0.55)", fontSize: 11 }}>Quản trị viên</div>
+            }}>{currentUser.displayName.charAt(0).toUpperCase()}</div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ color: "white", fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentUser.displayName}</div>
+              <div style={{ color: "rgba(255,255,255,0.55)", fontSize: 11 }}>{isAdmin ? "Super Admin" : "Ban Điều hành"}</div>
             </div>
           </div>
+          <button onClick={onLogout} style={{ width: "100%", marginTop: 12, padding: "8px 10px", borderRadius: 9, border: "1px solid rgba(255,255,255,.25)", background: "rgba(255,255,255,.1)", color: "white", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Đăng xuất</button>
         </div>
       </aside>
 
       {/* Main */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100%", overflow: "hidden" }}>
+      <div className="pastoral-workspace" style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100%", overflow: "hidden" }}>
 
         {/* Top header */}
-        <header style={{
+        <header className="pastoral-topbar" style={{
           height: 64, flexShrink: 0,
           backgroundColor: "white",
           borderBottom: "1px solid #E5E7EB",
@@ -377,7 +533,7 @@ export default function AdminDashboard() {
               borderRadius: 10, paddingLeft: 12, paddingRight: 12,
               width: "100%", maxWidth: 420,
             }}>
-              <SearchIcon />
+              <Search size={17} aria-hidden="true" />
               <input
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -394,21 +550,25 @@ export default function AdminDashboard() {
           {/* Avatar */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>Nguyễn Admin</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>{currentUser.displayName}</div>
               <div style={{ fontSize: 11, color: "#9CA3AF" }}>Xứ đoàn Trung Mỹ Tây</div>
             </div>
-            <div style={{
+            <div className="role-avatar" style={{
               width: 38, height: 38, borderRadius: "50%",
               background: `linear-gradient(135deg, ${PRIMARY}, #8B1A1A)`,
               display: "flex", alignItems: "center", justifyContent: "center",
               color: "white", fontWeight: 700, fontSize: 15,
               boxShadow: "0 2px 8px rgba(178,34,34,0.3)",
-            }}>N</div>
+            }}>{currentUser.displayName.charAt(0).toUpperCase()}</div>
+            <button className="admin-mobile-logout" onClick={onLogout} aria-label="Đăng xuất"><LogOut size={18} /></button>
           </div>
         </header>
 
         {/* Scrollable body */}
-        <main style={{ flex: 1, overflowY: "auto", padding: "24px 28px", scrollbarWidth: "none" }}>
+        <main className="pastoral-main" style={{ flex: 1, overflowY: "auto", padding: "24px 28px", scrollbarWidth: "none" }}>
+          {activeNav === "overview" ? (
+            <Overview studentCount={students.length} teacherCount={glvCount} classItems={classItems} onNavigate={setActiveNav} isAdmin={isAdmin} />
+          ) : activeNav === "teachers" && isAdmin ? <UserManagement /> : activeNav === "classes" ? <ClassManagement /> : activeNav === "attendance" ? <AttendanceOperations /> : activeNav === "grades" ? <GradeOperations /> : activeNav === "reports" ? <ReportsOperations students={students} classes={classItems} /> : <>
 
           {/* Page title */}
           <div style={{ marginBottom: 20 }}>
@@ -417,8 +577,10 @@ export default function AdminDashboard() {
           </div>
 
           {/* Stats */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
-            {STATS.map((s) => (
+          <div className="pastoral-summary" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+            {STATS.map((s) => {
+              const StatIcon = s.icon;
+              return (
               <div key={s.label} style={{
                 backgroundColor: "white", borderRadius: 16, padding: "18px 20px",
                 boxShadow: "0 1px 6px rgba(0,0,0,0.07)",
@@ -429,13 +591,14 @@ export default function AdminDashboard() {
                   backgroundColor: s.color,
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 22, flexShrink: 0,
-                }}>{s.icon}</div>
+                }}><StatIcon size={22} aria-hidden="true" /></div>
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.04em" }}>{s.label}</div>
                   <div style={{ fontSize: 26, fontWeight: 800, color: s.accent, lineHeight: 1.1, marginTop: 3 }}>{s.value}</div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {importMessage && (
@@ -453,19 +616,23 @@ export default function AdminDashboard() {
           )}
 
           {/* Table card */}
-          <div style={{ backgroundColor: "white", borderRadius: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.07)", overflow: "hidden" }}>
+          <div className="pastoral-register" style={{ backgroundColor: "white", borderRadius: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.07)", overflow: "hidden" }}>
             {/* Table header row */}
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
               padding: "16px 20px", borderBottom: "1px solid #F3F4F6",
             }}>
-              <div>
-                <span style={{ fontSize: 15, fontWeight: 700, color: "#111827" }}>Danh sách Thiếu nhi</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 15, fontWeight: 700, color: "#111827" }}>Danh sách lớp {classItems.find(item => item.id === classFilter)?.name ?? ""}</span>
                 <span style={{
                   marginLeft: 10, fontSize: 12, fontWeight: 600,
                   backgroundColor: "#F3F4F6", color: "#6B7280",
                   borderRadius: 20, padding: "2px 10px",
                 }}>{filtered.length} học sinh</span>
+                <select value={classFilter} onChange={e => { setClassFilter(e.target.value); setPage(1); }} style={{ border: "1px solid #D1D5DB", borderRadius: 9, padding: "7px 10px", background: "white" }}>
+                  {!classItems.length && <option value="">Chưa có lớp</option>}
+                  {classItems.map(c => <option key={c.id} value={c.id}>{c.name} ({students.filter(s => s.classGroupId === c.id).length})</option>)}
+                </select>
               </div>
               <button
                 onClick={() => setModal("add")}
@@ -499,7 +666,7 @@ export default function AdminDashboard() {
                 onMouseEnter={(e) => !importLoading && (e.currentTarget.style.opacity = "0.88")}
                 onMouseLeave={(e) => !importLoading && (e.currentTarget.style.opacity = "1")}
               >
-                <span style={{ fontSize: 16 }}>📥</span> {importLoading ? "Đang nhập..." : "Nhập Excel"}
+                <Upload size={17} aria-hidden="true" /> {importLoading ? "Đang nhập..." : "Nhập Excel"}
               </button>
 
               <input
@@ -517,7 +684,7 @@ export default function AdminDashboard() {
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
                 <thead>
                   <tr style={{ backgroundColor: "#F9FAFB" }}>
-                    {["Mã QR", "Họ và tên", "Tên Thánh", "Lớp", "SĐT Phụ huynh", "Thao tác"].map((h, i) => (
+                    {["STT", "Tên Thánh", "Họ và tên", "Lớp", "SĐT Phụ huynh", "Thao tác"].map((h, i) => (
                       <th key={h} style={{
                         padding: "11px 16px", textAlign: i === 5 ? "center" : "left",
                         fontSize: 11.5, fontWeight: 700, color: "#6B7280",
@@ -538,13 +705,10 @@ export default function AdminDashboard() {
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#FAFAFA")}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                     >
-                      {/* QR ID */}
-                      <td style={{ padding: "13px 16px", whiteSpace: "nowrap" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <QrIcon />
-                          <span style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", fontFamily: "monospace" }}>{s.id}</span>
-                        </div>
-                      </td>
+                      {/* Alphabetical sequence within the selected class */}
+                      <td style={{ padding: "13px 16px", width: 56, color: "#6B7280", fontWeight: 700 }}>{i + 1}</td>
+                      {/* Christian name */}
+                      <td style={{ padding: "13px 16px", color: "#6B7280" }}>{s.christian}</td>
                       {/* Name */}
                       <td style={{ padding: "13px 16px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -557,8 +721,6 @@ export default function AdminDashboard() {
                           <span style={{ fontWeight: 600, color: "#111827" }}>{s.name}</span>
                         </div>
                       </td>
-                      {/* Christian name */}
-                      <td style={{ padding: "13px 16px", color: "#6B7280" }}>{s.christian}</td>
                       {/* Class */}
                       <td style={{ padding: "13px 16px" }}>
                         <span style={{
@@ -573,6 +735,7 @@ export default function AdminDashboard() {
                       {/* Actions */}
                       <td style={{ padding: "13px 16px", textAlign: "center" }}>
                         <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+                          <button onClick={() => setQrStudent(s)} title="Quản lý QR điểm danh" className="student-qr-action"><QrCode size={15}/></button>
                           <button
                             onClick={() => setModal(s)}
                             title="Chỉnh sửa"
@@ -622,7 +785,7 @@ export default function AdminDashboard() {
               padding: "12px 20px", borderTop: "1px solid #F3F4F6",
             }}>
               <span style={{ fontSize: 13, color: "#6B7280" }}>
-                Hiển thị {Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)}–{Math.min(page * PAGE_SIZE, filtered.length)} / {filtered.length}
+                Hiển thị toàn bộ {filtered.length} thiếu nhi · sắp xếp theo tên A–Z
               </span>
               <div style={{ display: "flex", gap: 6 }}>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
@@ -641,6 +804,7 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
+          </>}
         </main>
       </div>
 
@@ -650,8 +814,11 @@ export default function AdminDashboard() {
           editing={typeof modal === "object" ? modal : null}
           onClose={() => setModal(null)}
           onSave={handleSave}
+          classes={classItems}
         />
       )}
+
+      {qrStudent && <StudentQrDialog student={qrStudent} onClose={() => setQrStudent(null)} />}
 
       {/* Delete confirm */}
       {deleteId && (
@@ -670,7 +837,7 @@ export default function AdminDashboard() {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ width: 48, height: 48, margin: "0 auto 12px", borderRadius: 13, display: "grid", placeItems: "center", background: "#F8EDEF", color: PRIMARY }}><Trash2 size={22} aria-hidden="true" /></div>
             <h3 style={{ fontSize: 17, fontWeight: 700, color: "#111827", marginBottom: 8 }}>Xác nhận xóa</h3>
             <p style={{ fontSize: 14, color: "#6B7280", marginBottom: 20 }}>
               Bạn có chắc chắn muốn xóa học sinh này? Hành động này không thể hoàn tác.

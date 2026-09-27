@@ -1,0 +1,65 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TNTT - Admin (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://127.0.0.1/admin",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "TNTT - BĐH (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://127.0.0.2/bdh",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "TNTT - GLV (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://127.0.0.3/glv",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "TNTT - Thiếu nhi (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://127.0.0.4/tn",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "TNTT - Phụ huynh (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://127.0.0.5/ph",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "TNTT - SQL Adminer (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "url": "http://localhost:8081"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "TNTT - Mở 5 giao diện bằng Chrome",
+      "configurations": [
+        "TNTT - Admin (Chrome)",
+        "TNTT - BĐH (Chrome)",
+        "TNTT - GLV (Chrome)",
+        "TNTT - Thiếu nhi (Chrome)",
+        "TNTT - Phụ huynh (Chrome)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

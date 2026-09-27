@@ -1,0 +1,299 @@
+/* Final visual balance pass, verified in Chrome at 1536 x 900. */
+
+/* Login: a real dark glass surface instead of an opaque grey card. */
+.login-card {
+  border-color: rgba(255,255,255,.12) !important;
+  background: linear-gradient(145deg,rgba(28,33,45,.84),rgba(22,22,34,.74)) !important;
+  box-shadow: 0 30px 80px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09) !important;
+}
+.login-card h1 { color:#f2f5fa !important; }
+.login-card p { color:#909caf !important; }
+.login-card label { color:#c8d0dc !important; }
+.login-card input {
+  border-color:rgba(255,255,255,.14) !important;
+  background:rgba(255,255,255,.065) !important;
+  color:#f2f5fa !important;
+}
+.login-card form > div { border-color:rgba(255,255,255,.14) !important; background:rgba(255,255,255,.065); }
+.login-card form > div button { border-left:1px solid rgba(255,255,255,.1) !important; background:rgba(255,255,255,.045) !important; color:#afc0ff !important; }
+
+/* Admin: improve hierarchy and remove bright white controls on the dark canvas. */
+.pastoral-main { padding-top:32px !important; }
+.pastoral-topbar > div:last-child,
+.pastoral-topbar > div:last-child * { color:#dfe6f2 !important; }
+.pastoral-topbar > div:last-child span { color:#8f9bad !important; }
+.pastoral-summary > div { background:linear-gradient(145deg,rgba(27,32,43,.82),rgba(24,25,39,.72)) !important; }
+.account-summary > div + div,
+.metric-cell + .metric-cell { border-color:rgba(255,255,255,.09) !important; }
+.account-table-shell,.pastoral-register,.class-table {
+  box-shadow:0 18px 46px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.075) !important;
+}
+.table-title span,.role-badge {
+  background:rgba(142,166,255,.12) !important;
+  color:#c9d3ff !important;
+  border:1px solid rgba(142,166,255,.13);
+}
+.person-cell small,.muted-value,.last-login,.protected-account { color:#8f9aaa !important; }
+.row-actions button,.secondary-button,.icon-button {
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.12) !important;
+  color:#d7deea !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+.row-actions button:hover,.secondary-button:hover,.icon-button:hover {
+  background:rgba(142,166,255,.12) !important;
+  border-color:rgba(142,166,255,.28) !important;
+  color:#fff !important;
+}
+.row-actions button.danger { color:#ff9aa8 !important; border-color:rgba(255,120,139,.22) !important; }
+.status-badge.active { color:#63d5aa !important; }
+.pastoral-register > div:first-child,.table-title { background:rgba(255,255,255,.018) !important; }
+.pastoral-register tbody tr,.account-table-shell tbody tr,.class-table tbody tr { transition:background .16s ease; }
+.brand-mark { background:linear-gradient(145deg,#7891f0,#906dd1); box-shadow:0 10px 28px rgba(102,120,220,.28); }
+
+/* BĐH and GLV: remove the old olive active state and tighten vertical rhythm. */
+.leader-sidebar nav button:hover,.leader-sidebar nav button.active {
+  background:rgba(151,137,255,.17); box-shadow:inset 0 0 0 1px rgba(190,181,255,.1); color:#fff;
+}
+.leader-overview-grid { align-items:start; }
+.leader-priority,.leader-class-glance,.leader-table,.leader-dialog {
+  box-shadow:0 18px 46px rgba(65,57,124,.12),inset 0 1px 0 rgba(255,255,255,.94);
+}
+.leader-priority > button:last-child { border-bottom:0; }
+.leader-status span { color:#d4d0f3; }
+.leader-status small { color:#aaa5d1; }
+.teacher-sidebar nav button:hover,.teacher-sidebar nav button.active {
+  background:rgba(79,185,226,.16); box-shadow:inset 0 0 0 1px rgba(131,211,241,.1); color:#fff;
+}
+.teacher-status-band span { color:#d4edf7; }
+.teacher-roster,.attendance-workspace,.teacher-class-select {
+  box-shadow:0 18px 46px rgba(30,100,139,.12),inset 0 1px 0 rgba(255,255,255,.94);
+}
+
+/* TN/PH: align brand, profile and content to one 760 px rail. */
+.family-header { padding-inline:max(20px,calc((100vw - 760px)/2)); }
+.family-app--student .family-tabs button.active { background:rgba(118,91,213,.1); color:#684bcf; }
+.family-app--parent .family-tabs button.active { background:rgba(179,107,50,.1); color:#a15b25; }
+.family-tabs,.family-links,.family-empty {
+  box-shadow:0 18px 46px rgba(69,55,96,.1),inset 0 1px 0 rgba(255,255,255,.94);
+}
+@media(max-width:600px) {
+  .family-app--student .family-tabs { background:linear-gradient(90deg,#3a2b66,#393975); }
+  .family-app--parent .family-tabs { background:linear-gradient(90deg,#4f3227,#5c3941); }
+}
+
+/* Class management belongs to the dark Admin theme. Neutralize its former
+   parchment palette so no light islands remain inside the graphite shell. */
+.class-ledger label { color:#aeb8c8 !important; }
+.class-ledger input,
+.class-search {
+  color:#e8edf5 !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.12) !important;
+}
+.class-ledger input::placeholder { color:#7f8a9b !important; }
+.year-workbench { background:rgba(19,23,31,.76) !important; }
+.year-form {
+  background:linear-gradient(145deg,rgba(30,35,48,.88),rgba(25,27,40,.76)) !important;
+  border-color:rgba(255,255,255,.09) !important;
+}
+.year-index { background:rgba(15,19,27,.38); }
+.year-index__list > button { color:#dfe5ee !important; border-bottom-color:rgba(255,255,255,.08) !important; }
+.year-index__list > button:hover { background:rgba(255,255,255,.05) !important; }
+.year-index__list > button.is-selected {
+  background:linear-gradient(90deg,rgba(113,137,232,.16),rgba(141,111,208,.12)) !important;
+  border-color:rgba(142,166,255,.25) !important;
+}
+.year-index__list em { color:#72d8b2 !important; }
+.year-index__make-current { color:#b9c7ff !important; border-color:rgba(142,166,255,.3) !important; }
+.new-class-row { border-color:rgba(255,255,255,.1) !important; }
+.ledger-summary { border-color:rgba(255,255,255,.1) !important; }
+.ledger-summary > div + div { border-color:rgba(255,255,255,.1) !important; }
+.ledger-summary strong { color:#dce4ff !important; }
+.class-table__toolbar {
+  background:linear-gradient(90deg,rgba(28,33,44,.92),rgba(24,26,38,.84)) !important;
+  border-color:rgba(255,255,255,.09) !important;
+}
+.class-table th {
+  color:#aebbd0 !important;
+  background:rgba(255,255,255,.045) !important;
+  border-color:rgba(255,255,255,.08) !important;
+}
+.class-table td { color:#e4e9f1 !important; border-color:rgba(255,255,255,.07) !important; }
+.class-table tbody tr:hover { background:rgba(255,255,255,.04) !important; }
+.teacher-tags span { color:#cbd4e2 !important; background:rgba(255,255,255,.07) !important; }
+.teacher-tags span.is-lead { color:#c9d4ff !important; background:rgba(122,145,235,.15) !important; }
+.status-active { color:#5ed2a5 !important; background:rgba(64,190,143,.12) !important; }
+.status-muted { color:#aeb7c5 !important; background:rgba(255,255,255,.07) !important; }
+.status-warning { color:#ffc178 !important; background:rgba(255,167,62,.12) !important; }
+.class-ledger .row-actions button {
+  color:#d5dce8 !important;
+  background:rgba(255,255,255,.05) !important;
+  border-color:rgba(255,255,255,.12) !important;
+}
+.class-ledger .row-actions button:hover:not(:disabled),
+.class-ledger .row-actions .action-assign {
+  color:#c5d0ff !important;
+  border-color:rgba(142,166,255,.32) !important;
+  background:rgba(142,166,255,.1) !important;
+}
+.cm-overlay { background:rgba(2,4,8,.72) !important; backdrop-filter:blur(5px); }
+.cm-dialog,
+.cm-dialog__actions {
+  color:#edf1f7 !important;
+  background:#151a23 !important;
+  border-color:rgba(255,255,255,.1) !important;
+}
+.cm-dialog__head,.cm-dialog__actions { border-color:rgba(255,255,255,.1) !important; }
+.cm-dialog__actions > button:not(.button-primary) {
+  color:#d4dbe7 !important;
+  border-color:rgba(255,255,255,.13) !important;
+  background:rgba(255,255,255,.05) !important;
+}
+.teacher-choice { color:#e5eaf2 !important; background:rgba(255,255,255,.045) !important; border-color:rgba(255,255,255,.1) !important; }
+.teacher-choice.is-selected { background:rgba(142,166,255,.12) !important; border-color:rgba(142,166,255,.3) !important; }
+.teacher-choice.is-unavailable { background:rgba(255,255,255,.025) !important; border-color:rgba(255,255,255,.07) !important; }
+.teacher-choice.is-unavailable small { color:#dca66d !important; }
+.teacher-choice > label:first-child { color:#e5eaf2 !important; }
+
+/* Messages keep semantic color without introducing large light panels. */
+.class-ledger__notice { color:#ffd18d !important; background:rgba(224,151,46,.12) !important; border-color:rgba(235,168,70,.28) !important; }
+.account-notice.ok { color:#74deb7 !important; background:rgba(49,181,132,.12) !important; }
+.account-notice.error { color:#ff9eab !important; background:rgba(211,72,91,.13) !important; }
+.password-delivery {
+  color:#f1d39b !important;
+  background:rgba(196,139,48,.11) !important;
+  border-color:rgba(222,169,74,.26) !important;
+}
+.password-delivery p { color:#d8bd8b !important; }
+.password-copy code,.password-copy button:not(.icon-button) {
+  color:#ead6ad !important;
+  background:rgba(255,255,255,.05) !important;
+  border-color:rgba(222,169,74,.24) !important;
+}
+
+/* Student registry: replace legacy red/green/white inline colors with one
+   restrained blue-violet action system and readable dark table content. */
+.pastoral-summary > div > div:first-child {
+  background:rgba(142,166,255,.11) !important;
+  color:#9fb2ff !important;
+  border:1px solid rgba(142,166,255,.12);
+}
+.pastoral-summary > div > div:last-child > div:first-child { color:#9ba7b8 !important; }
+.pastoral-summary > div > div:last-child > div:last-child { color:#e8edf7 !important; }
+.pastoral-register > div:first-child > div:first-child > span:first-child { color:#edf1f7 !important; }
+.pastoral-register > div:first-child > div:first-child > span:nth-child(2) {
+  color:#bac5d6 !important;
+  background:rgba(255,255,255,.07) !important;
+}
+.pastoral-register > div:first-child > button {
+  background:linear-gradient(135deg,#7189e8,#876ed0) !important;
+  color:#fff !important;
+  border:1px solid rgba(176,190,255,.22) !important;
+  box-shadow:0 8px 20px rgba(88,110,198,.2) !important;
+}
+.pastoral-register > div:first-child > button:nth-of-type(2) {
+  background:rgba(255,255,255,.055) !important;
+  color:#cbd5ff !important;
+  border-color:rgba(142,166,255,.24) !important;
+  box-shadow:none !important;
+}
+.pastoral-register tbody tr { border-bottom-color:rgba(255,255,255,.075) !important; }
+.pastoral-register tbody tr:hover { background:rgba(142,166,255,.055) !important; }
+.pastoral-register tbody td { color:#dce3ed !important; }
+.pastoral-register tbody td:nth-child(3) span { color:#e9edf5 !important; }
+.pastoral-register tbody td:nth-child(4) span {
+  color:#c8d3ff !important;
+  background:rgba(142,166,255,.12) !important;
+  border:1px solid rgba(142,166,255,.13);
+}
+.pastoral-register tbody td:last-child button {
+  color:#cfd7e4 !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.12) !important;
+}
+.pastoral-register tbody td:last-child button:hover {
+  color:#fff !important;
+  background:rgba(142,166,255,.12) !important;
+  border-color:rgba(142,166,255,.3) !important;
+}
+.pastoral-register > div:last-child { color:#9ca8b8 !important; border-color:rgba(255,255,255,.08) !important; }
+.pastoral-register > div:last-child span { color:#9ca8b8 !important; }
+.pastoral-register > div:last-child button {
+  color:#cdd5e1 !important;
+  background:rgba(255,255,255,.05) !important;
+  border-color:rgba(255,255,255,.12) !important;
+}
+.student-modal-backdrop { background:rgba(2,4,8,.74) !important; backdrop-filter:blur(5px); }
+.student-modal {
+  color:#edf1f7 !important;
+  background:#161b24 !important;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 28px 75px rgba(0,0,0,.5) !important;
+}
+.student-modal h2 { color:#edf1f7 !important; }
+.student-modal label { color:#aeb8c8 !important; }
+.student-modal input,.student-modal select,.student-modal textarea {
+  color:#edf1f7 !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.13) !important;
+}
+.student-modal > div:last-child button:first-child {
+  color:#d2dae6 !important;
+  background:rgba(255,255,255,.05) !important;
+  border-color:rgba(255,255,255,.13) !important;
+}
+.student-modal > div:last-child button:last-child { background:linear-gradient(135deg,#7189e8,#876ed0) !important; }
+
+/* Shared Admin/BĐH operational panels. */
+.ops-page{color:#edf1f7}.ops-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.ops-heading h1{margin:0;font-size:30px}.ops-heading p{margin:7px 0 0;color:#9da8b8}.ops-message{margin-bottom:14px;padding:11px 13px;border:1px solid rgba(255,169,92,.24);border-radius:10px;background:rgba(209,129,49,.12);color:#ffd09a}.ops-toolbar{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(180px,.45fr) minmax(260px,1fr);gap:12px;margin-bottom:16px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(20,24,32,.72);box-shadow:0 18px 46px rgba(0,0,0,.22)}.ops-toolbar label{display:grid;gap:7px;color:#aeb8c8;font-size:12px;font-weight:650}.ops-toolbar input,.ops-toolbar select{min-height:43px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.055);color:#edf1f7}.ops-search{position:relative;align-content:end}.ops-search svg{position:absolute;left:12px;bottom:13px;color:#8995a8}.ops-search input{padding-left:38px}.ops-table{overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(20,24,32,.74);box-shadow:0 18px 46px rgba(0,0,0,.23)}.ops-table-title{min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.09)}.ops-table-title span{display:flex;align-items:center;gap:9px;font-weight:700}.ops-table-title b{color:#73d6b0;font-size:12px}.ops-table table{width:100%;border-collapse:collapse}.ops-table th{padding:11px 14px;background:rgba(255,255,255,.045);color:#aeb8c8;text-align:left;font-size:10px;text-transform:uppercase}.ops-table td{padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);color:#dce3ed;font-size:13px}.ops-table td button{min-height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid rgba(142,166,255,.24);border-radius:9px;background:rgba(142,166,255,.08);color:#c8d3ff;cursor:pointer}.ops-table td button.is-present{border-color:rgba(83,207,159,.25);background:rgba(83,207,159,.1);color:#73d6b0}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.report-grid article{min-height:130px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;padding:22px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(20,24,32,.74);box-shadow:0 18px 46px rgba(0,0,0,.22)}.report-grid article>svg{color:#9fb2ff}.report-grid article>span{display:flex;flex-direction:column;gap:6px}.report-grid small{color:#9da8b8}.report-grid button{min-height:40px;display:flex;align-items:center;gap:7px;padding:0 13px;border:1px solid rgba(142,166,255,.25);border-radius:10px;background:linear-gradient(135deg,#7189e8,#876ed0);color:white;font-weight:700;cursor:pointer}.report-grid .is-muted{opacity:.62}@media(max-width:800px){.ops-toolbar,.report-grid{grid-template-columns:1fr}.report-grid article{grid-template-columns:36px 1fr}.report-grid button{grid-column:1/-1;justify-content:center}.ops-table{overflow-x:auto}}
+
+/* BĐH light indigo workspace, matching the approved reference. */
+.bdh-theme{--admin-red:#6658dc;--admin-red-strong:#4f45ba;--admin-red-soft:#eeeaff;--admin-ink:#17152e;--admin-muted:#77728f;--admin-line:rgba(76,67,151,.14);--admin-canvas:#eef0fa;--admin-surface:#fbfaff;--admin-sidebar:#302d68;--admin-green:#6658dc;background:radial-gradient(circle at 10% 4%,rgba(143,126,234,.2),transparent 28%),radial-gradient(circle at 90% 12%,rgba(105,151,226,.17),transparent 31%),linear-gradient(145deg,#f1effb,#eaf0f9 58%,#f3eef9)!important;color:var(--admin-ink)}
+.bdh-theme .pastoral-sidebar{background:linear-gradient(180deg,#2d2a62,#3d3978)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:12px 0 38px rgba(49,43,103,.2)}.bdh-theme .brand-mark{background:linear-gradient(145deg,#7e70ed,#617bdc)!important;box-shadow:0 10px 28px rgba(99,91,217,.28)!important}.bdh-theme .pastoral-sidebar nav button{color:#c4c2df!important}.bdh-theme .pastoral-sidebar nav button:hover,.bdh-theme .pastoral-sidebar nav button[style*="rgba(255, 255, 255, 0.18)"]{background:rgba(151,137,255,.18)!important;color:#fff!important}
+.bdh-theme .pastoral-topbar{background:rgba(250,250,255,.72)!important;border-color:rgba(76,67,151,.1)!important}.bdh-theme .pastoral-topbar>div:first-child>div{background:rgba(255,255,255,.58)!important;border-color:rgba(76,67,151,.12)!important}.bdh-theme .pastoral-topbar input,.bdh-theme .pastoral-topbar input::placeholder{color:#6f6b85!important}.bdh-theme .pastoral-topbar>div:last-child,.bdh-theme .pastoral-topbar>div:last-child *{color:#282641!important}.bdh-theme .pastoral-topbar>div:last-child span{color:#77728f!important}
+.bdh-theme .pastoral-main h1,.bdh-theme .pastoral-main h2,.bdh-theme .pastoral-main h3,.bdh-theme .pastoral-main strong,.bdh-theme .user-management,.bdh-theme .class-ledger{color:#17152e!important}.bdh-theme .pastoral-main p,.bdh-theme .pastoral-main small{color:#77728f!important}.bdh-theme .operations-band,.bdh-theme .account-summary{background:linear-gradient(120deg,#5147aa,#6457aa)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:0 18px 44px rgba(69,61,151,.2)!important}.bdh-theme .operations-band strong,.bdh-theme .operations-band span,.bdh-theme .operations-band small{color:#fff!important}.bdh-theme .operations-band small{opacity:.62}
+.bdh-theme .action-panel,.bdh-theme .readiness-panel,.bdh-theme .pastoral-summary>div,.bdh-theme .pastoral-register,.bdh-theme .pastoral-register>div:first-child,.bdh-theme .year-workbench,.bdh-theme .class-table,.bdh-theme .new-class-row{background:rgba(252,251,255,.8)!important;border-color:rgba(255,255,255,.84)!important;box-shadow:0 16px 44px rgba(74,67,131,.11),inset 0 1px 0 rgba(255,255,255,.92)!important}.bdh-theme .action-list button,.bdh-theme .readiness-list>div{color:#27243f!important;border-color:rgba(76,67,151,.1)!important}.bdh-theme .action-list button:hover{background:rgba(99,91,217,.055)!important}.bdh-theme .action-icon{background:#eeeaff!important;color:#6658dc!important}.bdh-theme .readiness-list span,.bdh-theme .quiet-action{color:#57536e!important}.bdh-theme .quiet-action{background:rgba(255,255,255,.62)!important;border-color:rgba(76,67,151,.14)!important}
+.bdh-theme .pastoral-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),.bdh-theme .pastoral-main select,.bdh-theme .pastoral-main textarea{background-color:rgba(255,255,255,.72)!important;border-color:rgba(76,67,151,.15)!important;color:#27243f!important}.bdh-theme .pastoral-register thead tr,.bdh-theme .pastoral-register th,.bdh-theme .class-table th{background:rgba(89,78,171,.055)!important;color:#6d6886!important;border-color:rgba(76,67,151,.1)!important}.bdh-theme .pastoral-register td,.bdh-theme .class-table td{color:#302d48!important;border-color:rgba(76,67,151,.09)!important}.bdh-theme .year-form,.bdh-theme .class-table__toolbar{background:rgba(252,251,255,.8)!important;border-color:rgba(76,67,151,.12)!important}.bdh-theme .year-index{background:rgba(99,91,217,.035)!important}.bdh-theme .teacher-tags span{background:#efedf8!important;color:#514d69!important}.bdh-theme .teacher-tags span.is-lead{background:#e7e3ff!important;color:#554bc5!important}
+.bdh-theme .ops-page{color:#27243f}.bdh-theme .ops-heading p{color:#77728f}.bdh-theme .ops-toolbar,.bdh-theme .ops-table,.bdh-theme .report-grid article{background:rgba(252,251,255,.82)!important;border-color:rgba(255,255,255,.86)!important;box-shadow:0 16px 44px rgba(74,67,131,.11),inset 0 1px 0 rgba(255,255,255,.92)!important}.bdh-theme .ops-toolbar label{color:#66617f}.bdh-theme .ops-table-title{border-color:rgba(76,67,151,.1)}.bdh-theme .ops-table-title b{color:#6658dc}.bdh-theme .ops-table th{background:rgba(89,78,171,.06);color:#6d6886}.bdh-theme .ops-table td{color:#302d48;border-color:rgba(76,67,151,.09)}.bdh-theme .ops-table td button{border-color:rgba(99,91,217,.22);background:rgba(99,91,217,.08);color:#5148bd}.bdh-theme .ops-table td button.is-present{border-color:rgba(44,158,113,.22);background:rgba(44,158,113,.09);color:#247a58}.bdh-theme .ops-message{border-color:rgba(194,126,45,.22);background:#fff7e9;color:#865512}.bdh-theme .report-grid article>svg{color:#6658dc}.bdh-theme .report-grid button{background:linear-gradient(135deg,#6960df,#7b63cb)}.ops-loading{min-height:220px;display:grid;place-items:center;color:#9da8b8}.ops-table td button:disabled{opacity:.58;cursor:wait}
+.report-grid .attendance-export{grid-column:1/-1;grid-template-columns:40px minmax(220px,.7fr) minmax(420px,1.3fr)}.attendance-export>div{display:grid;grid-template-columns:minmax(140px,1fr) repeat(2,minmax(135px,.7fr)) auto;align-items:end;gap:9px}.attendance-export select,.attendance-export input{width:100%;min-height:40px;padding:0 9px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.06);color:inherit}.attendance-export label{display:grid;gap:5px;color:var(--admin-muted);font-size:10px}.bdh-theme .attendance-export select,.bdh-theme .attendance-export input{border-color:rgba(76,67,151,.15);background:#fff;color:#27243f}@media(max-width:900px){.report-grid .attendance-export{grid-template-columns:36px 1fr}.attendance-export>div{grid-column:1/-1;grid-template-columns:1fr 1fr}.attendance-export>div>select{grid-column:1/-1}.attendance-export>div>button{grid-column:1/-1}}
+
+/* Native select popups do not reliably inherit the themed field background. */
+.admin-theme .pastoral-main select option{background:#181d27!important;color:#edf1f7!important}
+.admin-theme .pastoral-main select option:checked{background:#5269c7!important;color:#fff!important}
+.bdh-theme .pastoral-main select option{background:#fbfaff!important;color:#27243f!important}
+.bdh-theme .pastoral-main select option:checked{background:#6658dc!important;color:#fff!important}
+
+/* Keep the native Chrome date picker consistent with each role theme. */
+.admin-theme .pastoral-main input[type="date"]{color-scheme:dark;accent-color:#8ea6ff}
+.admin-theme .pastoral-main input[type="date"]::-webkit-calendar-picker-indicator{opacity:.82;cursor:pointer;filter:brightness(1.35) saturate(.75)}
+.bdh-theme .pastoral-main input[type="date"]{color-scheme:light;accent-color:#6658dc}
+.bdh-theme .pastoral-main input[type="date"]::-webkit-calendar-picker-indicator{opacity:.72;cursor:pointer;filter:sepia(.18) saturate(1.5) hue-rotate(205deg)}
+.bdh-theme .role-avatar,.bdh-theme .role-avatar-small{background:linear-gradient(145deg,#7467e4,#5f76d7)!important;color:#fff!important;box-shadow:0 8px 22px rgba(86,75,190,.25)!important}.bdh-theme input[type="checkbox"],.bdh-theme input[type="radio"]{accent-color:#6658dc}.bdh-theme .class-ledger__notice{color:#80551b!important;background:rgba(255,244,220,.82)!important;border-color:rgba(205,145,62,.27)!important}.bdh-theme .class-ledger__notice button{color:#9a6a28!important}.bdh-theme .status-warning{color:#80551b!important;background:#fff1d8!important}.bdh-theme .status-active{color:#237a59!important;background:#e8f6f0!important}.bdh-theme .button-primary{background:linear-gradient(135deg,#6878df,#8969d1)!important;color:#fff!important}
+
+/* Student attendance QR lifecycle dialog. */
+.student-qr-action{display:grid!important;place-items:center;width:32px!important;height:32px!important;padding:0!important;border:1px solid rgba(142,166,255,.25)!important;border-radius:8px!important;background:rgba(142,166,255,.1)!important;color:#aebdff!important;cursor:pointer}.bdh-theme .student-qr-action{border-color:rgba(99,91,217,.22)!important;background:rgba(99,91,217,.08)!important;color:#5d53cd!important}
+.qr-dialog-backdrop{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:rgba(3,5,10,.72);backdrop-filter:blur(6px)}.qr-dialog{width:min(560px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:#171c25;color:#edf1f7;box-shadow:0 30px 90px rgba(0,0,0,.48)}.qr-dialog>header{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1)}.qr-dialog>header>div{display:flex;align-items:center;gap:12px}.qr-dialog>header>div>span{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:rgba(142,166,255,.14);color:#aebdff}.qr-dialog h2,.qr-dialog h3{margin:0}.qr-dialog header p{margin:4px 0 0;color:#9da8b8;font-size:12px}.qr-dialog header>button{display:grid;place-items:center;padding:7px;border:0;border-radius:8px;background:transparent;color:#aeb5c1;cursor:pointer}.qr-dialog>main{padding:20px;overflow:auto}.qr-message{margin-bottom:14px;padding:10px 12px;border:1px solid rgba(142,166,255,.2);border-radius:10px;background:rgba(142,166,255,.09);color:#cbd4ff;font-size:12px}.qr-status{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.qr-status>svg{color:#879af0}.qr-status h3{margin-top:15px}.qr-status p{max-width:43ch;margin:8px 0;color:#9da8b8;line-height:1.55;font-size:13px}.qr-status small{color:#7f8998}.qr-card{width:min(360px,100%);margin:auto;padding:22px;display:flex;flex-direction:column;align-items:center;border-radius:16px;background:#fff;color:#172033;text-align:center}.qr-card img{width:min(290px,100%);height:auto}.qr-card strong{margin-top:8px;font-size:18px}.qr-card span{margin-top:4px;color:#4f5b6e;font-size:13px}.qr-card small{margin-top:10px;color:#7a8493;font-size:10px}.qr-dialog>footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:15px 20px;border-top:1px solid rgba(255,255,255,.1)}.qr-dialog>footer button{min-height:40px;display:flex;align-items:center;gap:7px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.055);color:#dce3ed;font-weight:650;cursor:pointer}.qr-dialog>footer .qr-primary{border-color:rgba(142,166,255,.3);background:linear-gradient(135deg,#7189e8,#876ed0);color:#fff}.qr-dialog>footer .qr-danger{border-color:rgba(255,120,139,.24);color:#ff9eab}.qr-dialog>footer button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.qr-dialog-backdrop{padding:0;align-items:end}.qr-dialog{width:100%;max-height:96vh;border-radius:20px 20px 0 0}.qr-dialog>footer{display:grid;grid-template-columns:1fr 1fr}.qr-dialog>footer button{justify-content:center}}
+@media print{body>*{visibility:hidden!important}.qr-dialog-backdrop,.qr-dialog-backdrop *{visibility:visible!important}.qr-dialog-backdrop{position:absolute;inset:0;background:#fff}.qr-dialog{width:100%;max-height:none;border:0;box-shadow:none;background:#fff}.qr-dialog>header,.qr-dialog>footer,.qr-message{display:none!important}.qr-dialog>main{padding:0}.qr-card{width:90mm;border:1px solid #ddd}}
+
+/* BĐH registry contrast repair: override the more-specific graphite rules. */
+.bdh-theme .pastoral-summary>div>div:first-child{background:#eeebff!important;color:#6f63dd!important;border-color:#dcd6ff!important}
+.bdh-theme .pastoral-summary>div>div:last-child>div:first-child{color:#77728f!important}
+.bdh-theme .pastoral-summary>div>div:last-child>div:last-child{color:#25213f!important}
+.bdh-theme .pastoral-register>div:first-child>div:first-child>span:first-child{color:#27243f!important}
+.bdh-theme .pastoral-register>div:first-child>div:first-child>span:nth-child(2){color:#69647e!important;background:#efedf8!important}
+.bdh-theme .pastoral-register>div:first-child>button{background:linear-gradient(135deg,#6878df,#8969d1)!important;color:#fff!important;border-color:rgba(99,91,217,.22)!important}
+.bdh-theme .pastoral-register>div:first-child>button:nth-of-type(2){background:rgba(255,255,255,.72)!important;color:#5e55c9!important;border-color:rgba(99,91,217,.2)!important}
+.bdh-theme .pastoral-register tbody tr{border-color:rgba(76,67,151,.09)!important}
+.bdh-theme .pastoral-register tbody tr:hover{background:rgba(99,91,217,.045)!important}
+.bdh-theme .pastoral-register tbody td{color:#302d48!important}
+.bdh-theme .pastoral-register tbody td:nth-child(2){color:#57516d!important}
+.bdh-theme .pastoral-register tbody td:nth-child(3) span{color:#25213f!important}
+.bdh-theme .pastoral-register tbody td:nth-child(4) span{color:#554bc5!important;background:#ece9ff!important;border-color:#d9d3ff!important}
+.bdh-theme .pastoral-register tbody td:nth-child(5){color:#57516d!important}
+.bdh-theme .pastoral-register tbody td:last-child button{color:#5c5671!important;background:rgba(255,255,255,.76)!important;border-color:rgba(76,67,151,.15)!important}
+.bdh-theme .pastoral-register tbody td:last-child button:hover{color:#554bc5!important;background:#ece9ff!important;border-color:#cfc8ff!important}
+.bdh-theme .pastoral-register>div:last-child,.bdh-theme .pastoral-register>div:last-child span{color:#716c86!important;border-color:rgba(76,67,151,.09)!important}
+.bdh-theme .pastoral-register>div:last-child button{color:#514b68!important;background:rgba(255,255,255,.72)!important;border-color:rgba(76,67,151,.15)!important}
+.bdh-theme .student-qr-action{color:#5b50ca!important;background:#ebe8ff!important;border-color:#d3ccff!important}

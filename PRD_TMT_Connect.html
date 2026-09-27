@@ -94,6 +94,7 @@
 
         <h2>2. Mục tiêu cốt lõi (Core Objectives)</h2>
         <ul>
+            <li><strong>Phi lợi nhuận và tối ưu chi phí:</strong> Giai đoạn xây dựng, demo và pilot ưu tiên phần mềm mã nguồn mở, hạ tầng miễn phí/chi phí thấp và không phát sinh phí theo người dùng nếu chưa thật sự cần thiết.</li>
             <li><strong>Tốc độ:</strong> Rút ngắn thời gian điểm danh xuống dưới 2 giây/em.</li>
             <li><strong>Tính khả dụng:</strong> Hoạt động ổn định trên các thiết bị Android cấu hình thấp và trong khuôn viên Giáo xứ Trung Mỹ Tây khi mạng Wi-Fi/4G chập chờn (Offline-first).</li>
             <li><strong>Tiện lợi cho phụ huynh:</strong> 100% phụ huynh có thể tiếp cận thông tin chỉ với 1 thao tác bấm link từ tin nhắn Zalo.</li>
@@ -111,9 +112,14 @@
             </thead>
             <tbody>
                 <tr>
+                    <td><strong>Super Admin (Chủ hệ thống)</strong></td>
+                    <td>PC / Mac / Smartphone</td>
+                    <td>Tài khoản cao nhất và duy nhất do chủ hệ thống nắm giữ. Toàn quyền cấu hình hệ thống, quản lý tài khoản và phân quyền BĐH/GLV, thu hồi phiên đăng nhập, xem nhật ký thao tác và can thiệp dữ liệu khi cần.</td>
+                </tr>
+                <tr>
                     <td><strong>Ban Điều Hành</strong></td>
                     <td>PC / Mac</td>
-                    <td>Quản lý tổng thể danh sách năm học, lớp, thêm/sửa/xóa hồ sơ (CRUD). Xuất báo cáo Excel. In thẻ QR.</td>
+                    <td>Quản lý nghiệp vụ năm học, lớp, GLV và thiếu nhi trong phạm vi được Super Admin cấp; thêm/sửa/xóa hồ sơ, phân công lớp, xuất báo cáo Excel và in thẻ QR.</td>
                 </tr>
                 <tr>
                     <td><strong>Giáo Lý Viên (GLV)</strong></td>
@@ -148,25 +154,63 @@
 
         <h3>4.3. Cổng tra cứu Phụ huynh (Parent Portal)</h3>
         <ul>
-            <li>Tạo Magic Link tự động gửi qua Zalo (không cần tài khoản đăng nhập).</li>
+            <li>Tạo nút "Xem kết quả của bé" qua Zalo/Magic Link; không yêu cầu tải ứng dụng hoặc tạo mật khẩu.</li>
+            <li>Lần đầu mở trên thiết bị mới có thể xác minh OTP qua số điện thoại đã đăng ký; sau đó ghi nhớ thiết bị để các lần truy cập tiếp theo chỉ cần một thao tác.</li>
             <li>Giao diện Card UI hiển thị trạng thái chuyên cần gần nhất và điểm số hiện tại.</li>
             <li>Chỉ ở chế độ Read-only (chỉ xem), ẩn các thông tin cá nhân nhạy cảm để bảo mật.</li>
+            <li>QR trên thẻ thiếu nhi chỉ dùng làm mã nhận diện để điểm danh, không tự cấp quyền xem bảng điểm hoặc lịch sử chuyên cần.</li>
+        </ul>
+
+        <h3>4.4. Xác thực, phân quyền và QR</h3>
+        <ul>
+            <li><strong>Super Admin:</strong> đăng nhập bằng tài khoản cá nhân và mật khẩu; xác minh OTP khi dùng thiết bị mới hoặc thực hiện khôi phục tài khoản.</li>
+            <li><strong>BĐH:</strong> tài khoản cá nhân, phân quyền theo nghiệp vụ; không dùng chung tài khoản hoặc PIN.</li>
+            <li><strong>GLV:</strong> đăng nhập bằng số điện thoại và OTP ở lần đầu trên thiết bị mới; thiết bị được ghi nhớ để tránh yêu cầu OTP trong mỗi buổi sinh hoạt.</li>
+            <li><strong>Phụ huynh:</strong> ưu tiên Magic Link/nút mở từ Zalo, OTP chỉ ở lần liên kết thiết bị đầu tiên hoặc khi cần xác minh lại.</li>
+            <li>Mỗi nhân sự và thiếu nhi có một QR định danh riêng. QR chỉ chứa token ngẫu nhiên, không chứa vai trò, PIN, JWT hoặc thông tin cá nhân ở dạng đọc được.</li>
+            <li>Vai trò và quyền luôn được backend tra cứu từ cơ sở dữ liệu; frontend không được tự quyết định quyền truy cập.</li>
+            <li>Mọi QR và phiên đăng nhập phải có khả năng thu hồi, cấp lại và ghi nhận lần sử dụng gần nhất.</li>
+            <li>Áp dụng nguyên tắc quyền tối thiểu và từ chối mặc định: GLV chỉ thao tác trên lớp được phân công; phụ huynh chỉ xem hồ sơ con em đã liên kết.</li>
+        </ul>
+
+        <h3>4.5. Dashboard Super Admin</h3>
+        <ul>
+            <li>Tổng quan toàn hệ thống: năm học, lớp, BĐH, GLV, thiếu nhi, chuyên cần và tình trạng đồng bộ.</li>
+            <li>Quản lý tài khoản, vai trò, quyền, trạng thái hoạt động và phạm vi phụ trách.</li>
+            <li>Cấp lại/thu hồi QR, thu hồi phiên đăng nhập và hỗ trợ khôi phục tài khoản.</li>
+            <li>Toàn quyền quản lý BĐH, GLV, thiếu nhi, lớp, điểm danh, điểm số, khóa/mở sổ điểm và báo cáo.</li>
+            <li>Xem nhật ký thao tác đối với các hành động nhạy cảm.</li>
         </ul>
 
         <h2>5. Yêu cầu kỹ thuật & Kiến trúc (Technical Specs)</h2>
         <ul>
             <li><strong>Frontend (GLV & Admin):</strong> Ứng dụng PWA (Progressive Web App) với giao diện thiết kế chuyên nghiệp từ Figma. Tích hợp thư viện quét QR mã nguồn mở.</li>
             <li><strong>Backend API:</strong> Xây dựng bằng <strong>C# .NET</strong>. Áp dụng kiến trúc phân lớp chuẩn (Controllers, Services, Models, Data) giúp dễ bảo trì và mở rộng nghiệp vụ sau này.</li>
-            <li><strong>Cơ sở dữ liệu:</strong> Sử dụng hệ quản trị CSDL quan hệ với T-SQL (như SQL Server). Thiết kế đảm bảo tính toàn vẹn với các bảng cốt lõi: Users, Students, Classes, Attendances, Scores.</li>
-            <li><strong>Bảo mật:</strong> Dùng UUID cho thẻ QR, xác thực JWT cho API của hệ thống.</li>
+            <li><strong>Cơ sở dữ liệu:</strong> Sử dụng PostgreSQL. Thiết kế đảm bảo tính toàn vẹn với các bảng cốt lõi: Users, Roles, UserRoles, Students, Guardians, Classes, ClassAssignments, QrCredentials, Attendances, Scores, Sessions và AuditLogs.</li>
+            <li><strong>Bảo mật:</strong> QR dùng token ngẫu nhiên có thể thu hồi; mật khẩu/PIN chỉ lưu dưới dạng hash an toàn; OTP có thời hạn và giới hạn số lần thử; phiên đăng nhập dùng cookie HttpOnly/Secure hoặc cơ chế token tương đương; mọi API kiểm tra xác thực và phân quyền ở backend.</li>
+            <li><strong>Trải nghiệm:</strong> Không yêu cầu phụ huynh tải ứng dụng. PWA là tùy chọn cài đặt cho GLV/BĐH, nhưng các luồng chính vẫn hoạt động trực tiếp trên trình duyệt.</li>
+        </ul>
+
+        <h3>5.1. Nguyên tắc chi phí và khả năng nâng cấp</h3>
+        <ul>
+            <li>Đây là dự án phi lợi nhuận được đóng góp cho Giáo xứ; chi phí ban đầu phải được giữ ở mức thấp nhất có thể.</li>
+            <li>Ưu tiên công nghệ mã nguồn mở và có thể tự vận hành: React, .NET, PostgreSQL, Docker và Nginx.</li>
+            <li>Giai đoạn demo/pilot không phụ thuộc bắt buộc vào SMS OTP, Zalo API hoặc dịch vụ xác thực tính phí theo lượt/người dùng.</li>
+            <li>OTP, gửi Zalo và email phải được thiết kế qua lớp tích hợp độc lập (provider/adapter), để có thể dùng chế độ giả lập hoặc quy trình thủ công khi demo và thay bằng nhà cung cấp trả phí khi được duyệt chính thức.</li>
+            <li>Trong giai đoạn đầu, BĐH/GLV có thể dùng tài khoản cá nhân và mật khẩu; xác minh thiết bị mới bằng mã do Super Admin cấp hoặc cơ chế miễn phí phù hợp. Không giảm các kiểm soát cơ bản như hash mật khẩu, rate limit, phân quyền backend và thu hồi phiên.</li>
+            <li>Magic Link phụ huynh có thể được tạo miễn phí và gửi thủ công qua kênh Zalo hiện có. Tích hợp gửi tự động chỉ triển khai khi có ngân sách và phê duyệt.</li>
+            <li>Không khóa dữ liệu hoặc nghiệp vụ vào một nhà cung cấp. Dữ liệu cốt lõi luôn nằm trong PostgreSQL và có khả năng sao lưu, xuất và di chuyển.</li>
+            <li>Mọi dịch vụ trả phí phải là nâng cấp có chủ đích, kèm ước tính chi phí, lợi ích và phương án quay lui trước khi áp dụng.</li>
         </ul>
 
         <h2>6. Lộ trình triển khai (Milestones)</h2>
         <ol>
-            <li><strong>Giai đoạn 1:</strong> Phân tích thiết kế UI/UX trên Figma, chốt luồng tính năng và cấu trúc Cơ sở dữ liệu.</li>
-            <li><strong>Giai đoạn 2:</strong> Xây dựng Backend API (C#) và module quét QR ngoại tuyến cho Frontend.</li>
-            <li><strong>Giai đoạn 3:</strong> Thử nghiệm thực tế (Pilot) tại 1-2 phân đoàn của Gx. Trung Mỹ Tây trong vòng 2 tuần để tối ưu tốc độ.</li>
-            <li><strong>Giai đoạn 4:</strong> Hoàn thiện module điểm số, xuất báo cáo và ra mắt toàn xứ đoàn.</li>
+            <li><strong>Giai đoạn 1 - Nền tảng chi phí thấp:</strong> Chốt mô hình dữ liệu PostgreSQL, EF Core migrations, tài khoản, vai trò, quyền, phiên đăng nhập và audit log; các tích hợp OTP/Zalo dùng adapter và chế độ demo không phát sinh phí.</li>
+            <li><strong>Giai đoạn 2 - Quản trị:</strong> Xây dựng đăng nhập và Dashboard Super Admin; quản lý BĐH, GLV, thiếu nhi, lớp và phân công.</li>
+            <li><strong>Giai đoạn 3 - Nghiệp vụ GLV:</strong> Hoàn thiện quét QR, điểm danh thủ công, lưu ngoại tuyến, đồng bộ và nhập điểm theo lớp được phân công.</li>
+            <li><strong>Giai đoạn 4 - Phụ huynh:</strong> Xây dựng Magic Link/Zalo, liên kết thiết bị bằng OTP một lần và Parent Portal read-only.</li>
+            <li><strong>Giai đoạn 5 - Pilot:</strong> Thử nghiệm tại 1-2 phân đoàn trong 2 tuần; đo tốc độ quét, tỷ lệ đồng bộ và mức độ sử dụng của phụ huynh.</li>
+            <li><strong>Giai đoạn 6 - Hoàn thiện:</strong> Báo cáo, xuất Excel, in thẻ QR, tối ưu bảo mật và triển khai toàn xứ đoàn.</li>
         </ol>
 
         <div class="footer">

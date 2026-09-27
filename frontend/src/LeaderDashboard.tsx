@@ -1,142 +1,33 @@
-import { useEffect, useState } from "react";
-import { getStudents, getStudentsSummary } from "./api/tnttApi";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronRight, ClipboardCheck, FileBarChart, GraduationCap, Home, LogOut, Search, ShieldCheck, UserRoundCog, UsersRound, X } from "lucide-react";
+import { assignClassTeachers, getAcademicYears, getAssignableTeachers, getClasses, getStudents, type AssignableTeacher, type ClassItem, type CurrentUser } from "./api/tnttApi";
+import { compareVietnamesePersonNames, compareVietnameseText } from "./utils/vietnameseSort";
+import "./leader-dashboard.css";
 
-const PRIMARY = "#B22222";
-const SIDEBAR_W = 230;
+const NAV = [{id:"overview",label:"Tổng quan",icon:Home},{id:"students",label:"Thiếu nhi",icon:UsersRound},{id:"classes",label:"Lớp & GLV",icon:GraduationCap},{id:"attendance",label:"Chuyên cần",icon:ClipboardCheck}] as const;
+type Tab=(typeof NAV)[number]["id"];
+type Student={id:string;name:string;christian:string;cls:string;phone:string};
 
-const NAV = [
-  { icon: "📊", label: "Tổng quan", id: "overview" },
-  { icon: "👥", label: "Thiếu nhi", id: "students" },
-  { icon: "👨‍🏫", label: "Giáo lý viên", id: "teachers" },
-  { icon: "🏫", label: "Quản lý Lớp", id: "classes" },
-  { icon: "📈", label: "Báo cáo Chuyên cần", id: "attendance" },
-];
-
-type ClassSummary = { name: string; students: number };
-
-function EmptyState({ title, message }: { title: string; message: string }) {
-  return (
-    <div style={{ backgroundColor: "white", borderRadius: 16, padding: 20, boxShadow: "0 1px 6px rgba(0,0,0,0.07)" }}>
-      <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#111827" }}>{title}</h2>
-      <p style={{ margin: "8px 0 0 0", color: "#6B7280", fontSize: 14 }}>{message}</p>
-    </div>
-  );
+export default function LeaderDashboard({currentUser,onLogout}:{currentUser?:CurrentUser;onLogout?:()=>void}){
+ const [tab,setTab]=useState<Tab>("overview"),[students,setStudents]=useState<Student[]>([]),[classes,setClasses]=useState<ClassItem[]>([]),[teachers,setTeachers]=useState<AssignableTeacher[]>([]);
+ const [query,setQuery]=useState(""),[classFilter,setClassFilter]=useState("ALL"),[error,setError]=useState(""),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
+ const [assigning,setAssigning]=useState<ClassItem|null>(null),[assignedIds,setAssignedIds]=useState<string[]>([]),[leadId,setLeadId]=useState("");
+ const currentClasses=async()=>{const years=await getAcademicYears(),year=years.find(x=>x.isCurrent)??years[0];return year?getClasses(year.id):[]};
+ useEffect(()=>{let active=true;Promise.all([getStudents(),currentClasses()]).then(([s,c])=>{if(active){setStudents(s);setClasses(c)}}).catch(()=>active&&setError("Không thể tải dữ liệu điều hành.")).finally(()=>active&&setLoading(false));return()=>{active=false}},[]);
+ const openAssignment=async(item:ClassItem)=>{setAssigning(item);setAssignedIds(item.teachers.map(x=>x.userId));setLeadId(item.teachers.find(x=>x.isLeadTeacher)?.userId??"");setError("");setNotice("");try{setTeachers(await getAssignableTeachers())}catch{setError("Không thể tải danh sách GLV.")}};
+ const toggleTeacher=(id:string)=>{setAssignedIds(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);if(leadId===id)setLeadId("")};
+ const saveAssignment=async()=>{if(!assigning)return;setSaving(true);setError("");try{await assignClassTeachers(assigning.id,assignedIds,leadId||undefined);setClasses(await currentClasses());setNotice(`Đã cập nhật nhân sự lớp ${assigning.name}.`);setAssigning(null)}catch(reason){setError(reason instanceof Error?reason.message:"Không thể lưu phân công GLV.")}finally{setSaving(false)}};
+ const teacherCount=new Set(classes.flatMap(x=>x.teachers.map(t=>t.userId))).size,unassignedCount=classes.filter(x=>!x.teachers.length).length;
+ const filteredStudents=useMemo(()=>students.filter(x=>(classFilter==="ALL"||x.cls===classFilter)&&`${x.name} ${x.christian} ${x.cls} ${x.phone}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>compareVietnamesePersonNames(a.name,b.name)),[students,query,classFilter]);
+ const filteredClasses=useMemo(()=>classes.filter(x=>`${x.name} ${x.nganh} ${x.phanDoan} ${x.teachers.map(t=>t.displayName).join(" ")}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>compareVietnameseText(a.name,b.name)),[classes,query]);
+ return <div className="leader-app">
+  <aside className="leader-sidebar"><div className="leader-brand"><span>+</span><div><strong>TMT Connect</strong><small>Ban Điều hành</small></div></div><nav>{NAV.map(({id,label,icon:Icon})=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}><Icon size={19}/><span>{label}</span></button>)}</nav><div className="leader-account"><span>{(currentUser?.displayName||"B")[0]}</span><div><strong>{currentUser?.displayName||"Ban Điều hành"}</strong><small>BĐH</small></div></div>{onLogout&&<button className="leader-logout" onClick={onLogout}><LogOut size={17}/>Đăng xuất</button>}</aside>
+  <main className="leader-main"><header className="leader-heading"><div><h1>{NAV.find(x=>x.id===tab)?.label}</h1><p>Theo dõi và điều phối hoạt động Xứ đoàn Trung Mỹ Tây.</p></div>{tab!=="overview"&&<label className="leader-search"><Search size={17}/><input aria-label="Tìm kiếm" placeholder={tab==="students"?"Tìm tên, lớp hoặc SĐT":"Tìm lớp, ngành hoặc GLV"} value={query} onChange={e=>setQuery(e.target.value)}/></label>}</header>{error&&<div className="leader-error">{error}</div>}{notice&&<div className="leader-notice">{notice}</div>}
+  {loading?<div className="leader-empty">Đang tải dữ liệu…</div>:tab==="overview"?<><section className="leader-status"><div><span>Thiếu nhi</span><strong>{students.length}</strong><small>Hồ sơ đang quản lý</small></div><div><span>Lớp hiện hành</span><strong>{classes.length}</strong><small>Trong niên khóa hiện tại</small></div><div><span>GLV đã phân công</span><strong>{teacherCount}</strong><small>Tính theo lớp phụ trách</small></div><div><span>Lớp thiếu GLV</span><strong>{unassignedCount}</strong><small>Cần BĐH theo dõi</small></div></section><section className="leader-overview-grid"><div className="leader-priority"><div><h2>Việc cần theo dõi</h2><p>Ưu tiên từ dữ liệu hiện tại.</p></div><button onClick={()=>setTab("classes")}><ShieldCheck size={20}/><span><strong>{unassignedCount?`${unassignedCount} lớp chưa có GLV`:"Các lớp đã có GLV"}</strong><small>Mở danh sách để kiểm tra nhân sự.</small></span><ChevronRight size={18}/></button><button onClick={()=>setTab("students")}><UsersRound size={20}/><span><strong>Kiểm tra hồ sơ thiếu nhi</strong><small>{students.length} hồ sơ trong hệ thống.</small></span><ChevronRight size={18}/></button></div><div className="leader-class-glance"><div><h2>Lớp hiện hành</h2><button onClick={()=>setTab("classes")}>Xem tất cả</button></div>{classes.slice(0,5).map(x=><div key={x.id}><span><strong>{x.name}</strong><small>{x.nganh}{x.phanDoan?` · ${x.phanDoan}`:""}</small></span><b>{x.studentCount}</b></div>)}</div></section></>:tab==="students"?<StudentTable students={filteredStudents} classes={classes} selectedClass={classFilter} onClassChange={setClassFilter}/>:tab==="classes"?<ClassTable classes={filteredClasses} onAssign={openAssignment}/>:<section className="leader-placeholder"><FileBarChart size={32}/><h2>Báo cáo chuyên cần chưa có dữ liệu</h2><p>Chức năng tổng hợp theo lớp và thời gian sẽ được hoàn thiện ở bước tiếp theo.</p></section>}</main>
+  {assigning&&<AssignmentDialog item={assigning} classes={classes} teachers={teachers} ids={assignedIds} leadId={leadId} saving={saving} onToggle={toggleTeacher} onLead={setLeadId} onClose={()=>setAssigning(null)} onSave={saveAssignment}/>}<nav className="leader-mobile-nav">{NAV.map(({id,label,icon:Icon})=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
+ </div>
 }
 
-export default function LeaderDashboard() {
-  const [activeNav, setActiveNav] = useState("overview");
-  const [search, setSearch] = useState("");
-  const [studentCount, setStudentCount] = useState(0);
-  const [classSummary, setClassSummary] = useState<ClassSummary[]>([]);
-
-  useEffect(() => {
-    let mounted = true;
-
-    Promise.all([getStudentsSummary(), getStudents()])
-      .then(([summary, students]) => {
-        if (!mounted) return;
-        setStudentCount(summary.totalStudents || students.length);
-        setClassSummary(Object.entries(summary.byPhanDoan || {}).map(([name, studentsCount]) => ({ name, students: studentsCount })));
-      })
-      .catch(() => {
-        if (mounted) {
-          setStudentCount(0);
-          setClassSummary([]);
-        }
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const teacherCount = 0;
-  const attendanceRate = classSummary.length > 0 ? 94 : "—";
-
-  return (
-    <div style={{ display: "flex", height: "100%", fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif", backgroundColor: "#F3F4F6" }}>
-      <aside style={{ width: SIDEBAR_W, flexShrink: 0, backgroundColor: PRIMARY, display: "flex", flexDirection: "column", height: "100%" }}>
-        <div style={{ padding: "28px 20px 24px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>⛪</div>
-            <div>
-              <div style={{ color: "white", fontWeight: 800, fontSize: 14 }}>TMT Connect</div>
-              <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, fontWeight: 500 }}>Ban Điều Hành</div>
-            </div>
-          </div>
-        </div>
-
-        <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", margin: "0 16px" }} />
-
-        <nav style={{ padding: "12px 8px", flex: 1 }}>
-          {NAV.map((item) => {
-            const active = activeNav === item.id;
-            return (
-              <button key={item.id} onClick={() => setActiveNav(item.id)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "10px 12px", borderRadius: 10, marginBottom: 2, border: "none", cursor: "pointer", textAlign: "left", backgroundColor: active ? "rgba(255,255,255,0.18)" : "transparent" }}>
-                <span style={{ fontSize: 16 }}>{item.icon}</span>
-                <span style={{ fontSize: 13.5, fontWeight: active ? 600 : 400, color: active ? "white" : "rgba(255,255,255,0.7)" }}>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, height: "100%", overflow: "hidden" }}>
-        <header style={{ height: 64, flexShrink: 0, backgroundColor: "white", borderBottom: "1px solid #E5E7EB", display: "flex", alignItems: "center", paddingLeft: 28, paddingRight: 24, gap: 16 }}>
-          <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, backgroundColor: "#F9FAFB", border: "1.5px solid #E5E7EB", borderRadius: 10, paddingLeft: 12, paddingRight: 12, width: "100%", maxWidth: 420 }}>
-              <span style={{ color: "#9CA3AF" }}>🔎</span>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm kiếm..." style={{ flex: 1, border: "none", outline: "none", backgroundColor: "transparent", fontSize: 14, color: "#374151", padding: "8px 0" }} />
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>Ban Điều Hành</div>
-              <div style={{ fontSize: 11, color: "#9CA3AF" }}>Xứ đoàn Trung Mỹ Tây</div>
-            </div>
-            <div style={{ width: 38, height: 38, borderRadius: "50%", background: `linear-gradient(135deg, ${PRIMARY}, #8B1A1A)`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 700, fontSize: 15 }}>L</div>
-          </div>
-        </header>
-
-        <main style={{ flex: 1, overflowY: "auto", padding: "24px 28px" }}>
-          {activeNav === "overview" && (
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#111827", margin: 0 }}>Tổng Quan Hệ Thống</h1>
-              <p style={{ fontSize: 13, color: "#9CA3AF", marginTop: 4 }}>Thống kê toàn bộ hoạt động giáo dục</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginTop: 24 }}>
-                {[
-                  { label: "Tổng số Thiếu nhi", value: studentCount, icon: "👥", color: "#EEF2FF", accent: "#4F46E5" },
-                  { label: "Tổng số GLV", value: teacherCount, icon: "👨‍🏫", color: "#FEF3C7", accent: "#D97706" },
-                  { label: "Tổng số Lớp", value: classSummary.length, icon: "🏫", color: "#DCFCE7", accent: "#16A34A" },
-                  { label: "Chuyên cần trung bình", value: attendanceRate, icon: "📊", color: "#F3E8FF", accent: "#A855F7" },
-                ].map((stat) => (
-                  <div key={stat.label} style={{ backgroundColor: "white", borderRadius: 16, padding: 20, boxShadow: "0 1px 6px rgba(0,0,0,0.07)" }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: stat.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>{stat.icon}</div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.04em" }}>{stat.label}</div>
-                    <div style={{ fontSize: 28, fontWeight: 800, color: stat.accent, marginTop: 6 }}>{stat.value}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {activeNav === "teachers" && <EmptyState title="Quản Lý Giáo Lý Viên" message="Chưa có dữ liệu giáo lý viên từ API." />}
-          {activeNav === "students" && <EmptyState title="Quản Lý Thiếu Nhi" message={`Đang có ${studentCount} học sinh từ API.`} />}
-          {activeNav === "classes" && (
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#111827", margin: 0 }}>Quản Lý Lớp Học</h1>
-              <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
-                {classSummary.length > 0 ? classSummary.map((cls) => (
-                  <div key={cls.name} style={{ backgroundColor: "white", borderRadius: 14, padding: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.07)" }}>
-                    <div style={{ fontWeight: 700 }}>{cls.name}</div>
-                    <div style={{ color: "#6B7280", marginTop: 4 }}>{cls.students} em</div>
-                  </div>
-                )) : <EmptyState title="Chưa có lớp" message="Dữ liệu lớp sẽ hiển thị khi API trả về danh sách học sinh theo lớp." />}
-              </div>
-            </div>
-          )}
-          {activeNav === "attendance" && <EmptyState title="Báo Cáo Chuyên Cần" message="Chưa có endpoint chuyên cần. Sẽ hiển thị dữ liệu khi backend bổ sung." />}
-        </main>
-      </div>
-    </div>
-  );
-}
+function StudentTable({students,classes,selectedClass,onClassChange}:{students:Student[];classes:ClassItem[];selectedClass:string;onClassChange:(value:string)=>void}){return <section className="leader-table"><div className="leader-table-title leader-table-title--filter"><div><h2>Danh sách thiếu nhi</h2><span>{students.length} hồ sơ</span></div><label><span>Lọc theo lớp</span><select value={selectedClass} onChange={event=>onClassChange(event.target.value)}><option value="ALL">Tất cả lớp</option>{classes.map(item=><option key={item.id} value={item.name}>{item.name} ({item.studentCount})</option>)}</select></label></div><div className="leader-table-scroll"><table><thead><tr><th>STT</th><th>Tên Thánh</th><th>Họ và tên</th><th>Lớp</th><th>SĐT phụ huynh</th></tr></thead><tbody>{students.map((x,i)=><tr key={x.id}><td>{i+1}</td><td>{x.christian||"—"}</td><td><strong>{x.name}</strong></td><td><span className="leader-tag">{x.cls}</span></td><td>{x.phone||"—"}</td></tr>)}{!students.length&&<tr><td colSpan={5}><div className="leader-empty">Lớp này chưa có thiếu nhi hoặc không có kết quả phù hợp.</div></td></tr>}</tbody></table></div></section>}
+function ClassTable({classes,onAssign}:{classes:ClassItem[];onAssign:(item:ClassItem)=>void}){return <section className="leader-table"><div className="leader-table-title"><h2>Lớp và GLV phụ trách</h2><span>{classes.length} lớp</span></div><div className="leader-table-scroll"><table><thead><tr><th>Lớp</th><th>Ngành / Phân đoàn</th><th>GLV phụ trách</th><th>Sĩ số</th><th>Trạng thái</th><th>Nhân sự</th></tr></thead><tbody>{classes.map(x=><tr key={x.id}><td><strong>{x.name}</strong></td><td>{x.nganh}<small>{x.phanDoan||"Không phân đoàn"}</small></td><td>{x.teachers.length?<div className="leader-teachers">{x.teachers.map(t=><span key={t.userId}>{t.displayName}{t.isLeadTeacher?" · Chính":""}</span>)}</div>:<span className="needs-attention">Chưa phân công</span>}</td><td><b>{x.studentCount}</b></td><td><span className={x.isActive?"leader-active":"leader-inactive"}>{x.isActive?"Hoạt động":"Tạm dừng"}</span></td><td><button className="leader-assign" onClick={()=>onAssign(x)}><UserRoundCog size={15}/> Đổi nhân sự</button></td></tr>)}</tbody></table></div></section>}
+function AssignmentDialog({item,classes,teachers,ids,leadId,saving,onToggle,onLead,onClose,onSave}:{item:ClassItem;classes:ClassItem[];teachers:AssignableTeacher[];ids:string[];leadId:string;saving:boolean;onToggle:(id:string)=>void;onLead:(id:string)=>void;onClose:()=>void;onSave:()=>void}){return <div className="leader-overlay" onMouseDown={onClose}><section className="leader-dialog" role="dialog" aria-modal="true" onMouseDown={e=>e.stopPropagation()}><header><div><h2>Đổi nhân sự · {item.name}</h2><p>Một lớp có thể có nhiều GLV; một GLV cũng có thể phụ trách nhiều lớp.</p></div><button aria-label="Đóng" onClick={onClose}><X size={20}/></button></header><div className="leader-teacher-list">{teachers.map(t=>{const checked=ids.includes(t.id),other=classes.filter(c=>c.id!==item.id&&c.teachers.some(v=>v.userId===t.id));return <div className={checked?"is-selected":""} key={t.id}><label><input type="checkbox" checked={checked} onChange={()=>onToggle(t.id)}/><span><strong>{t.displayName}</strong><small>{other.length?`Đang phụ trách: ${other.map(c=>c.name).join(", ")}`:`@${t.userName}`}</small></span></label><label><input type="radio" name="lead" checked={leadId===t.id} disabled={!checked} onChange={()=>onLead(t.id)}/> GLV chính</label></div>})}</div><footer><button onClick={onClose}>Hủy</button><button className="primary" disabled={saving} onClick={onSave}>{saving?"Đang lưu…":"Lưu phân công"}</button></footer></section></div>}

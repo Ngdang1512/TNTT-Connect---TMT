@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "Humanizer.Core/2.14.1": {
@@ -1389,29 +1389,29 @@
     ]
   },
   "packageFolders": {
-    "/Users/admin/.nuget/packages/": {}
+    "C:\\Users\\NguyễnPhúcHảiĐăng\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj",
+      "projectUniqueName": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj",
       "projectName": "TNTT_Connect_API",
-      "projectPath": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/TNTT_Connect_API.csproj",
-      "packagesPath": "/Users/admin/.nuget/packages/",
-      "outputPath": "/Users/admin/Code/TNTT Connect - TMT/TNTT_Connect_API/obj/",
+      "projectPath": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\TNTT_Connect_API.csproj",
+      "packagesPath": "C:\\Users\\NguyễnPhúcHảiĐăng\\.nuget\\packages\\",
+      "outputPath": "D:\\Code\\TNTT-Connect---TMT\\TNTT_Connect_API\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/Users/admin/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\NguyễnPhúcHảiĐăng\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
-        "/usr/local/share/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {}
         }
@@ -1426,10 +1426,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": {
@@ -1470,7 +1471,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.102/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

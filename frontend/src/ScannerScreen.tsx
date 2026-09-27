@@ -79,7 +79,7 @@ export default function ScannerScreen() {
           setScannedText(decodedText);
 
           try {
-            const result = await scanQrCode(decodedText);
+            const result = await scanQrCode(decodedText, "");
             setCameraMessage(`✓ ${result.message} - ${result.studentName}`);
           } catch {
             setCameraMessage(`✓ Quét thành công: ${decodedText}`);
